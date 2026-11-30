@@ -43,7 +43,7 @@ Persona 2: Elizabeth
 #   Si no hay casos, deja la sección vacía.  Ejemplos:
 #   Lima: 5 colaboradores con filtraciones en sus viviendas, en evaluación.
 [COLABORADORES AFECTADOS]
-Piura: 17 casos de inundación reportados.
+Piura: 17 viviendas de colaboradores inundadas.
 Chiclayo: 1 colaborador con dengue; bien, bajo control y sin hospitalización.
 Lima: 1 colaborador con dengue; bien, bajo control y sin hospitalización.
 

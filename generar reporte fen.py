@@ -165,31 +165,40 @@ def casos_para_mostrar(casos):
 
 
 def resumen_por_tipo(casos):
-    """'Piura: 17 casos de inundación…' + 'Chiclayo: 1 colaborador con dengue…' + 'Lima: 1 colaborador con dengue…'
-    -> '17 casos de inundación (Piura) y 2 de dengue (Chiclayo y Lima).'  No convierte casos en personas.
-    Devuelve None si alguna línea no dice cuántos casos ni de qué."""
+    """Resumen por tipo de caso, sin convertir casos o viviendas en personas:
+    'Piura: 17 viviendas de colaboradores inundadas' + 'Chiclayo: 1 colaborador con dengue…' + 'Lima: 1 colaborador con dengue…'
+    -> '17 viviendas de colaboradores inundadas (Piura) y 2 casos de dengue (Chiclayo y Lima).'
+    Devuelve None si alguna línea no dice cuántos ni de qué."""
+    num = r"(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)"
     tipos, orden = {}, []
     for c in casos:
         lugar, sep, det = c.partition(":")
         if not sep or len(lugar) > 40:
             return None
-        m = re.search(r"\b(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+(?:casos?\s+de|"
-                      r"colaborador\w*\s+con)\s+([a-záéíóúñ]+)", det, re.I)
-        if not m:
-            return None
+        m = re.search(num + r"\s+viviendas?\s+de\s+colaborador\w*\s+([a-záéíóúñ]+)", det, re.I)
+        if m:
+            clave = ("viv", m.group(2).lower().rstrip("s").rstrip("a") + "as")      # inundada(s) -> inundadas
+        else:
+            m = re.search(num + r"\s+(?:casos?\s+de|colaborador\w*\s+con)\s+([a-záéíóúñ]+)", det, re.I)
+            if not m:
+                return None
+            clave = ("caso", m.group(2).lower())
         n = int(m.group(1)) if m.group(1).isdigit() else NUMEROS[m.group(1).lower()]
-        tipo = m.group(2).lower()
-        if tipo not in tipos:
-            tipos[tipo] = [0, []]
-            orden.append(tipo)
-        tipos[tipo][0] += n
-        if lugar.strip() not in tipos[tipo][1]:
-            tipos[tipo][1].append(lugar.strip())
+        if clave not in tipos:
+            tipos[clave] = [0, []]
+            orden.append(clave)
+        tipos[clave][0] += n
+        if lugar.strip() not in tipos[clave][1]:
+            tipos[clave][1].append(lugar.strip())
     partes = []
-    for i, t in enumerate(orden):
-        n, lugares = tipos[t]
-        cab = (f"{n} casos" if n > 1 else "1 caso") if i == 0 else str(n)
-        partes.append(f"{cab} de {t} ({_unir_y(lugares)})")
+    for clave in orden:
+        n, lugares = tipos[clave]
+        if clave[0] == "viv":
+            adj = clave[1] if n > 1 else clave[1][:-1]
+            txt = f"{n} vivienda{'s' if n > 1 else ''} de colaboradores {adj}"
+        else:
+            txt = f"{n} caso{'s' if n > 1 else ''} de {clave[1]}"
+        partes.append(f"{txt} ({_unir_y(lugares)})")
     return _unir_y(partes) + "."
 
 
@@ -198,7 +207,7 @@ def resolver_colaboradores(d):
     if not d["colab_casos"]:
         return d
     por_tipo = resumen_por_tipo(d["colab_casos"])
-    if por_tipo and any(re.search(r"\bcasos?\s+de\b", c, re.I) for c in d["colab_casos"]):
+    if por_tipo and any(re.search(r"\bcasos?\s+de\b|\bviviendas?\s+de\b", c, re.I) for c in d["colab_casos"]):
         d["colab"] = por_tipo
         d["colab_nivel"] = "afectado" if any(nivel(c.partition(":")[2]) in ("afectado", "ok")
                                               for c in d["colab_casos"]) else "leve"

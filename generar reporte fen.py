@@ -100,7 +100,8 @@ def _vacio():
             "agencias": [], "ag_fecha": "", "ag_corte": "", "ag_resumen": ""}
 
 
-SIN_AFECTACION = re.compile(r"^(sin\s+(afectaci|impacto|novedad|da[ñn]o|incidencia)|operativ|normal)", re.I)
+SIN_AFECTACION = re.compile(r"^(sin\s+(afectaci|impacto|novedad|da[ñn]o|incidencia)|operativ|normal|"
+                            r"las?\s+(\d+\s+)?sedes?\s+revisadas?\s+est[aá]n?\s+operativ)", re.I)
 
 
 LEVE = re.compile(r"controlad|bajo control|sin hospitalizaci|leve|menor|pequeñ|pequen|m[ií]nim|sin impacto en la (operaci|atenci)|"
@@ -694,8 +695,8 @@ def resolver_sedes(d):
     afectadas = [(n, e) for n, e in d["agencias"] if es_afectado(e)]
     total = sum(c_ for _, c_, _ in lista_sedes(d))
     if not afectadas:
-        d["sedes"] = f"Sin afectación, las {total} sedes revisadas están operativas." if total > 1 else \
-            "Sin afectación, la sede revisada está operativa."
+        d["sedes"] = f"Las {total} sedes revisadas están operativas." if total > 1 else \
+            "La sede revisada está operativa."
     elif len(afectadas) == 1:
         n, e = afectadas[0]
         d["sedes"] = f"{n} – {e[:1].lower() + e[1:]}"

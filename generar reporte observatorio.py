@@ -24,7 +24,7 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 
-VERSION_OBS = "2026-11-27 (Observatorio · lluvias con mm primero, vías cortadas por inundación)"
+VERSION_OBS = "2026-11-30 (Observatorio · oleaje DHN desde posts, lluvias con mm)"
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 LIMA = timezone(timedelta(hours=-5))
 
@@ -61,7 +61,7 @@ SECCION_DE = [  # prioridad: el primer patrón que calce decide la sección
     ("rios", re.compile(r"da[ñn]os|afect[oóa]|damnificad|colaps|viviendas", re.I)),
 ]
 MAX_POR_SECCION = 3          # las más recientes; así el estatus entra en una diapositiva con letra legible
-MINUSCULA = {"huaico", "huaicos", "lluvias", "lluvia", "clima", "tiempo", "deslizamiento", "inundacion"}
+MINUSCULA = {"huaico", "huaicos", "lluvias", "lluvia", "clima", "tiempo", "deslizamiento", "inundacion", "inundación"}
 META = {"reporte", "radar", "ahora", "minam", "senamhi", "eldato", "clima", "pronostico", "pronóstico", "aviso", "perúresponde",
         "peruresponde", "preparadosantelluviasintensas", "preparadosanteelfen", "atención", "atencion", "coen"}
 
@@ -117,6 +117,8 @@ def limpiar_post(texto):
     t = re.sub(r"\s+", " ", t).strip(" |:-–")
     t = re.sub(r"\s+([,.;:])", r"\1", t)                                         # "Nacional , retiró" -> "Nacional, retiró"
     t = re.sub(r"^(\|\s*)+", "", t).strip()
+    t = re.sub(r"^actualizaci[oó]n\s*[|:]\s*", "", t, flags=re.I)              # "Actualización | Piura: …"
+    t = re.sub(r"\s*\(\d/\d\)\s*", " ", t).strip()                            # "(1/2)" de los hilos
     # "En entrevista con RPP Noticias, la subdirectora del SENAMHI, Rosario Julca, informó que diversas…" -> "Diversas…"
     t = re.sub(r"^en (?:entrevista|declaraciones) (?:con|a) [^,]+,\s*(?:[^,]{0,60},\s*){0,3}"
                r"(?:inform[oó]|señal[oó]|indic[oó]|precis[oó]|explic[oó]|advirti[oó]) que\s+", "", t, flags=re.I)
@@ -212,7 +214,7 @@ def hechos_oficiales(snap, desde, hasta):
         if re.search(r"papa\b|le[oó]n xiv|incendio", crudo, re.I) or (NO_HECHO.search(crudo) and not OBSERVADO.search(crudo)):
             descartes["no es un hecho"] += 1
             continue
-        texto = limpiar_post(crudo)
+        texto = quitar_previsiones(limpiar_post(crudo))      # "Evita las zonas propensas a inundaciones" no clasifica
         if PRONOSTICO.search(crudo) or PRONOSTICO.search(texto):
             # Un aviso de corto plazo puede traer también un dato ya ocurrido ("El Ciruelo registró 71 mm",
             # "el río Tumbes alcanzó 840 m³/s"): se queda solo con esas oraciones; si no hay ninguna, se descarta.
@@ -222,6 +224,16 @@ def hechos_oficiales(snap, desde, hasta):
                 continue
             texto = " ".join(obs)
         seccion = next((k for k, rx in SECCION_DE if rx.search(texto)), None)
+        if seccion == "lluvias":         # con datos medidos, solo las oraciones que traen milímetros
+            con_mm = [f for f in re.split(r"(?<=[.!])\s+", texto) if re.search(r"\d\s*(mm|mil[ií]metros)\b", f)]
+            frases_ = re.split(r"(?<=[.!])\s+", texto)
+            if con_mm and len(con_mm) < len(frases_) and len(texto) > 210:
+                lugar0 = re.match(r"^\s*([A-ZÁÉÍÓÚÑ][\wáéíóúñ ]{2,25}?)\s*[:|]", texto)
+                # la primera oración da el contexto ("Piura y Tumbes registran lluvias…") si cabe junto a los datos
+                quedan = ([frases_[0]] if frases_[0] not in con_mm and
+                          len(frases_[0]) + sum(len(f) + 1 for f in con_mm) <= 210 else []) + con_mm
+                texto = (lugar0.group(0) + " " if lugar0 and not quedan[0].startswith(lugar0.group(0)) else "") + \
+                    " ".join(quedan)
         if not seccion or (seccion == "lluvias" and TEMPERATURA.search(texto) and not re.search(r"\bmm\b|lluvios", texto)):
             descartes["no es un hecho"] += 1
             continue
@@ -230,9 +242,14 @@ def hechos_oficiales(snap, desde, hasta):
         cuerpo = re.sub(r"\b(la (?:tarde|noche|mañana|madrugada)) de hoy\b", lambda m_: f"{m_.group(1)} del {t:%d/%m}",
                         cuerpo, flags=re.I)
         cuerpo = re.sub(r"^hoy,?\s*", f"El {t:%d/%m}, ", cuerpo, flags=re.I)
+        # "Esta tarde, …" de una publicación de ayer -> "La tarde del 29/11, …"
+        if t.date() != hasta.date():
+            cuerpo = re.sub(r"^esta (tarde|noche|mañana|madrugada)\b", lambda m_: f"La {m_.group(1)} del {t:%d/%m}",
+                            cuerpo, flags=re.I)
         cuerpo = re.sub(r"\bhoy\b", f"el {t:%d/%m}", cuerpo, flags=re.I)
         if lugar:                                       # "Piura: En Piura se registraron…" -> "Piura: Se registraron…"
             cuerpo = re.sub(r"^en " + re.escape(lugar) + r",?\s+", "", cuerpo, flags=re.I)
+            cuerpo = re.sub(r"^" + re.escape(lugar) + r"\s+(?=[a-záéíóúñ])", "", cuerpo)   # "Piura y Tumbes registran…" -> "Registran…"
         cuerpo = cuerpo[:1].upper() + cuerpo[1:]
         cuerpo = quitar_previsiones(cuerpo)
         # Sin lugar, o un texto que continúa otra publicación ("Por otro lado…", "Asimismo…"): no se entiende solo
@@ -282,7 +299,10 @@ def hechos_oficiales(snap, desde, hasta):
     # Ríos, huaicos y vías: cada publicación es un hecho distinto; solo se quitan textos repetidos.
     for k, lista in secciones.items():
         # Lluvias: primero las que traen datos medidos (mm); dentro de eso, la más reciente
-        lista.sort(key=lambda h: ((k == "lluvias" and bool(re.search(r"\d\s*mm\b", h["texto"]))), h["t"]),
+        def mm_max(h):                   # el mayor acumulado que trae el texto (81.0 mm pesa más que 22,3 mm)
+            v = [float(x_.replace(",", ".")) for x_ in re.findall(r"(\d+(?:[.,]\d+)?)\s*mm\b", h["texto"])]
+            return max(v) if v else 0.0
+        lista.sort(key=lambda h: ((k == "lluvias" and mm_max(h) > 0), mm_max(h) if k == "lluvias" else 0, h["t"]),
                    reverse=True)
         cubiertos, textos, unicos = set(), set(), []
         for h in lista:
@@ -483,6 +503,35 @@ def pronostico(snap, dia, desde):
 
 
 # ---------------------------------------------------------------- lectura del txt + snapshot
+MESES = {m: i + 1 for i, m in enumerate(("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+                                            "septiembre", "octubre", "noviembre", "diciembre"))}
+
+
+def avisos_oleaje_en_posts(snap, dia):
+    """'Del sábado 28 de noviembre al viernes 4 de diciembre se prevé #Oleaje … Aviso Especial de Oleaje N.° 052 de la DHN'
+    -> [('052', inicio, fin)] si está vigente el día del reporte."""
+    res, vistos = [], set()
+    anio = int(dia[:4])
+    for x in (snap.get("datasets") or {}).get("senales_x") or []:
+        if (x.get("cuenta") or "").lower() not in ("@coenperu", "@dhn_mgp", "@dicapiperu", "@naval_peru"):
+            continue
+        t = x.get("resumen") or ""
+        n = re.search(r"aviso especial de oleaje\s*(?:anómalo\s*)?n\.?\s*[°º]?\s*(\d{2,3}(?:-\d{2})?)", t, re.I)
+        r = re.search(r"del?\s+(?:\w+\s+)?(\d{1,2})(?:\s+de\s+(\w+))?\s+al?\s+(?:\w+\s+)?(\d{1,2})\s+de\s+(\w+)", t, re.I)
+        if not n or not r or n.group(1) in vistos:
+            continue
+        m_fin = MESES.get(r.group(4).lower())
+        m_ini = MESES.get((r.group(2) or r.group(4)).lower())
+        if not m_ini or not m_fin:
+            continue
+        ini = datetime(anio - (1 if m_ini > m_fin else 0), m_ini, int(r.group(1)), tzinfo=LIMA)
+        fin = datetime(anio, m_fin, int(r.group(3)), 23, 59, tzinfo=LIMA)
+        if ini.strftime("%Y-%m-%d") <= dia <= fin.strftime("%Y-%m-%d"):
+            vistos.add(n.group(1))
+            res.append((n.group(1), ini, fin))
+    return res
+
+
 def leer_datos_observatorio(ruta):
     d = _leer_txt_pacifico(ruta)
     snap, origen = base.cargar_radar([CARPETA])
@@ -518,6 +567,8 @@ def leer_datos_observatorio(ruta):
         ini, fin = a_lima(no.get("inicio")), a_lima(no.get("fin"))
         if ini and fin and ini.strftime("%Y-%m-%d") <= dia <= fin.strftime("%Y-%m-%d"):
             dhn.append((str(no.get("number")), ini, fin))
+    if not dhn:                        # sin la fuente DHN: el aviso vigente que citan el COEN / la DHN en X
+        dhn = avisos_oleaje_en_posts(snap, dia)
     dhn.sort(key=lambda x: x[0])
     if len(dhn) == 1:
         n_, ini, fin = dhn[0]

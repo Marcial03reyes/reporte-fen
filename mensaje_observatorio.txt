@@ -13,12 +13,12 @@
 # ============================================================
 
 *🏢 IMPACTO FEN – INFRAESTRUCTURA AGENCIAS EDIFICIOS PACIFICO*
-📅*Fecha: 27/11/2026*
-🕕*Corte: 09:25 horas*
+📅*Fecha: 30/11/2026*
+🕕*Corte: 09:58 horas*
 
-Resumen: Lima Sin afectaciones reportadas, provincia Piura, sin energía eléctrica agencias no aperturaran, Piura (Libertad) inundación contenida por barrera y dentro de oficinas sin afectaciones, Piura (Mujica) fin afectaciones.
+Resumen: Provincia y Lima Sin afectaciones reportadas
 
-Saludos,
+Saludos
 
 # ============================================================
 #  2) (Opcional) Si el Observatorio no trae las zonas del aviso de quebradas, puedes pegar aquí la lista
@@ -35,7 +35,7 @@ Saludos,
 #   (oleaje, vías, huaicos, ríos, calor o lluvias). Si no hay, deja la sección vacía.
 
 [CONFIRMACIONES]
-NUMERO: 016
+NUMERO: 017
 Persona 1: Paola
 Persona 2: Elizabeth
 
@@ -43,8 +43,7 @@ Persona 2: Elizabeth
 #   Si no hay casos, deja la sección vacía.  Ejemplos:
 #   Lima: 5 colaboradores con filtraciones en sus viviendas, en evaluación.
 [COLABORADORES AFECTADOS]
-Piura: 1 colaborador con su vivienda inundada; está bien y recibe apoyo económico.
-Piura: 2 colaboradoras no pudieron volver a casa anoche; ya están a salvo.
+Piura: 17 colaboradores con inundación en sus viviendas.
 Chiclayo: 1 colaborador con dengue; bien, bajo control y sin hospitalización.
 Lima: 1 colaborador con dengue; bien, bajo control y sin hospitalización.
 

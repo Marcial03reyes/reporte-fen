@@ -52,7 +52,7 @@ WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 PILL = RGBColor(0xE6, 0xF4, 0xF6)
 RED = RGBColor(0xC4, 0x12, 0x3F)
 
-VERSION = "2026-11-27 (agencias: mensaje solo con Resumen)"
+VERSION = "2026-11-30 (Piura con 2 locales)"
 
 FONT_XB = "Nunito ExtraBold"   # títulos con más peso (recursos/fuentes/Nunito-ExtraBold.ttf)
 XB_OK = platform.system() != "Windows"   # en Windows se confirma en instalar_fuentes()
@@ -546,7 +546,7 @@ def _avisar_colaboradores_sueltos(lineas, d):
 
 def locales_sede(estado):
     """El mensaje de agencias a veces agrupa dos locales en una línea ('... ambos locales')."""
-    return 1   # cada línea del mensaje de agencias = una sede (Piura tiene una sola, aunque diga "ambos locales")
+    return 2 if re.search(r"\bambos locales\b", estado or "", re.I) else 1   # Piura: Jr. Libertad y Av. Mujica
 
 
 def lista_sedes(d):
@@ -560,7 +560,9 @@ def lista_sedes(d):
         cant, nv = res.get(base, (0, "ok"))
         nv_e = nivel(e_)
         locs = (d.get("agencias_locales") or {}).get(base) or []
-        res[base] = (cant + max(locales_sede(e_), len(locs)), nv_e if orden_[nv_e] > orden_[nv] else nv)
+        # una línea con solo el nombre de la ciudad cuenta todos sus locales conocidos (Piura = 2)
+        n_def = sum(1 for x_ in SEDES_POR_DEFECTO if re.sub(r"\s*\(.*\)$", "", x_) == base) if "(" not in n_ else 1
+        res[base] = (cant + max(locales_sede(e_), len(locs), n_def), nv_e if orden_[nv_e] > orden_[nv] else nv)
     return [(k, c, n) for k, (c, n) in res.items()]
 
 
@@ -631,9 +633,8 @@ def agencias_desde_resumen(d):
                 orden.remove(base_c)
         else:
             d["agencias"].append((c, "Sin afectaciones reportadas."))
-    print("  Mensaje de agencias solo con 'Resumen': " +
-          "; ".join(f"{n} → {e[:50]}" for n, e in d["agencias"] if es_afectado(e)) +
-          " (las sedes no mencionadas se toman sin afectación).")
+    afect_ = "; ".join(f"{n} → {e[:50]}" for n, e in d["agencias"] if es_afectado(e)) or "ninguna sede con afectación"
+    print(f"  Mensaje de agencias solo con 'Resumen': {afect_} (las sedes no mencionadas se toman sin afectación).")
     return d
 
 
@@ -985,7 +986,7 @@ PROV_SEDE = {"edificios lima": "Lima", "lima": "Lima", "sullana": "Sullana", "ch
              "trujillo": "Trujillo", "huancayo": "Huancayo", "arequipa": "Arequipa", "cusco": "Cusco",
              "piura": "Piura", "juliaca": "San Roman", "chimbote": "Santa", "tarapoto": "San Martin",
              "iquitos": "Maynas", "pucallpa": "Coronel Portillo", "ayacucho": "Huamanga"}
-SEDES_POR_DEFECTO = ["Piura", "Chiclayo", "Trujillo", "Huancayo", "Arequipa (Yanahuara)", "Arequipa (Cayma)",
+SEDES_POR_DEFECTO = ["Piura (Jr. Libertad)", "Piura (Av. Mujica)", "Chiclayo", "Trujillo", "Huancayo", "Arequipa (Yanahuara)", "Arequipa (Cayma)",
                      "Cusco", "Edificios Lima"]
 
 

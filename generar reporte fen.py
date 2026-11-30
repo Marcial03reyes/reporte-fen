@@ -170,6 +170,7 @@ def resumen_por_tipo(casos):
     -> '17 viviendas de colaboradores inundadas (Piura) y 2 casos de dengue (Chiclayo y Lima).'
     Devuelve None si alguna línea no dice cuántos ni de qué."""
     num = r"(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)"
+    resumen_por_tipo.total = 0                 # colaboradores en total (una vivienda = un colaborador)
     tipos, orden = {}, []
     for c in casos:
         lugar, sep, det = c.partition(":")
@@ -184,6 +185,7 @@ def resumen_por_tipo(casos):
                 return None
             clave = ("caso", m.group(2).lower())
         n = int(m.group(1)) if m.group(1).isdigit() else NUMEROS[m.group(1).lower()]
+        resumen_por_tipo.total = getattr(resumen_por_tipo, "total", 0) + n
         if clave not in tipos:
             tipos[clave] = [0, []]
             orden.append(clave)
@@ -209,6 +211,7 @@ def resolver_colaboradores(d):
     por_tipo = resumen_por_tipo(d["colab_casos"])
     if por_tipo and any(re.search(r"\bcasos?\s+de\b|\bviviendas?\s+de\b", c, re.I) for c in d["colab_casos"]):
         d["colab"] = por_tipo
+        d["colab_total"] = resumen_por_tipo.total
         d["colab_nivel"] = "afectado" if any(nivel(c.partition(":")[2]) in ("afectado", "ok")
                                               for c in d["colab_casos"]) else "leve"
         return d
@@ -1773,7 +1776,10 @@ def dibujar_panel_mapa(slide, d, rz, impactos, px, py, pw, ph):
         while fs_chip > 7 and contar_lineas(etq, v, fs_chip, (ancho_chip - 0.3) * 72) * fs_chip * 1.2 / 72 > 0.34:
             fs_chip -= 0.5
         if etq.startswith("Colaboradores afectados") and d.get("colab_casos"):
-            v = ""                                   # el detalle va en los renglones de abajo
+            # en el título solo el total; el detalle va en los renglones de abajo
+            tot = d.get("colab_total") or sum(int(m_.group(1)) for c_ in d["colab_casos"]
+                                              for m_ in [re.search(r"\b(\d+)\b", c_.partition(":")[2])] if m_)
+            v = str(tot) if tot else ""
         chip(slide, lx + 0.48, y, ancho_chip, 0.36, etq, v, af, fs_chip)
         y += 0.41
         if etq.startswith("Sedes") and d.get("agencias_locales"):     # un renglón por local: "Piura (Jr. Libertad): …"

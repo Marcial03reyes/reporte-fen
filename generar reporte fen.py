@@ -682,8 +682,8 @@ def resolver_sedes(d):
     afectadas = [(n, e) for n, e in d["agencias"] if es_afectado(e)]
     total = sum(c_ for _, c_, _ in lista_sedes(d))
     if not afectadas:
-        d["sedes"] = f"Sin afectación en las {total} sedes revisadas." if total > 1 else \
-            "Sin afectación en la sede revisada."
+        d["sedes"] = f"Sin afectación, las {total} sedes revisadas están operativas." if total > 1 else \
+            "Sin afectación, la sede revisada está operativa."
     elif len(afectadas) == 1:
         n, e = afectadas[0]
         d["sedes"] = f"{n} – {e[:1].lower() + e[1:]}"
@@ -1763,6 +1763,8 @@ def dibujar_panel_mapa(slide, d, rz, impactos, px, py, pw, ph):
         fs_chip = 10.5
         while fs_chip > 7 and contar_lineas(etq, v, fs_chip, (ancho_chip - 0.3) * 72) * fs_chip * 1.2 / 72 > 0.34:
             fs_chip -= 0.5
+        if etq.startswith("Colaboradores afectados") and d.get("colab_casos"):
+            v = ""                                   # el detalle va en los renglones de abajo
         chip(slide, lx + 0.48, y, ancho_chip, 0.36, etq, v, af, fs_chip)
         y += 0.41
         if etq.startswith("Sedes") and d.get("agencias_locales"):     # un renglón por local: "Piura (Jr. Libertad): …"
@@ -1898,7 +1900,8 @@ def chip(slide, x, y, w, h, etiqueta, valor, afectado, size):
     afectado = niv != "ok"
     c = caja(slide, x, y, w, h, fondo, None, MSO_SHAPE.ROUNDED_RECTANGLE, "Estado " + etiqueta.lower())
     c.adjustments[0] = 0.5
-    partes = [[(etiqueta + ": ", True, P_INK), (valor, afectado, tinta)]] if etiqueta else [[(valor, True, tinta)]]
+    partes = ([[(etiqueta, True, P_INK)]] if not valor else [[(etiqueta + ": ", True, P_INK), (valor, afectado, tinta)]]) \
+        if etiqueta else [[(valor, True, tinta)]]
     texto(slide, x + 0.16, y, w - 0.3, h, partes, size, anchor=MSO_ANCHOR.MIDDLE)
 
 

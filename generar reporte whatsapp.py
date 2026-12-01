@@ -23,7 +23,7 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 
-VERSION_WSP = "2026-12-01b (respaldo WhatsApp, sin API, mapa desde el txt)"
+VERSION_WSP = "2026-12-01c (respaldo WhatsApp: mensaje completo + complemento opcional)"
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 LIMA = timezone(timedelta(hours=-5))
 
@@ -103,11 +103,63 @@ def ordenar_oleaje(d):
     return d
 
 
+SECCION_COMPL = {"lluvias": "lluvias", "lluvia": "lluvias", "vias": "vias", "vías": "vias", "via": "vias",
+                 "rios": "rios", "ríos": "rios", "quebradas": "rios", "huaicos": "huaicos", "huaico": "huaicos",
+                 "calor": "calor", "oleaje": "oleaje", "pronostico": "p1", "pronóstico": "p1"}
+
+
+def separar_complemento(ruta):
+    """[COMPLEMENTO] del txt: información de otra fuente que suma al mensaje de WhatsApp.
+    Formato:  sección | Lugar: texto   (sección = lluvias, vías, ríos, huaicos, calor, oleaje o pronóstico).
+    Se saca del txt antes de leerlo y se devuelve aparte; en el reporte va al final de su sección y,
+    si no entra todo, es lo primero que se quita (el mensaje de WhatsApp manda)."""
+    with open(ruta, encoding="utf-8-sig") as f:
+        lineas = f.read().splitlines()
+    resto, compl, dentro = [], [], False
+    for ln in lineas:
+        t = ln.strip()
+        if re.fullmatch(r"\[\s*COMPLEMENTO[^\]]*\]", t, re.I):
+            dentro = True
+            continue
+        if dentro and re.fullmatch(r"\[[^\]]+\]", t):
+            dentro = False
+        if dentro:
+            if t and not t.startswith("#") and "|" in t:
+                sec, _, txt = t.partition("|")
+                k = SECCION_COMPL.get(base._sin_tildes(sec.strip().lower()), SECCION_COMPL.get(sec.strip().lower()))
+                if k and txt.strip():
+                    compl.append((k, txt.strip()))
+                else:
+                    print(f"  [!] [COMPLEMENTO]: no reconocí la sección en «{t[:60]}»")
+            continue
+        resto.append(ln)
+    if not compl:
+        return ruta, []
+    tmp = os.path.join(CARPETA, ".mensaje_sin_complemento.txt")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(resto) + "\n")
+    return tmp, compl
+
+
 def main():
     leer_orig = base.leer_datos
+    base.FUENTES_MIN = (7.5, 7.0, 6.5, 6.0, 5.5)     # en el respaldo se prefiere letra algo menor antes que recortar
 
     def leer_respaldo(ruta):
-        d = ordenar_oleaje(leer_orig(ruta))
+        ruta_txt, compl = separar_complemento(ruta)
+        try:
+            d = leer_orig(ruta_txt)
+        finally:
+            if ruta_txt != ruta and os.path.exists(ruta_txt):
+                os.remove(ruta_txt)
+        d["opcionales"] = []
+        for k, txt in compl:
+            d.setdefault(k, []).append(txt)
+            d["opcionales"].append(txt)
+        if compl:
+            print(f"  Complemento: {len(compl)} línea(s) agregada(s) al final de sus secciones "
+                  "(si falta espacio, se quitan primero).")
+        d = ordenar_oleaje(d)
         if not d.get("fecha"):
             # el mensaje no trajo una fecha que se pueda leer: la del mensaje de agencias o, si no, la de hoy
             d["fecha"] = d.get("ag_fecha") or datetime.now(LIMA).strftime("%d/%m/%Y")
@@ -126,6 +178,8 @@ def main():
         for k in ("rios", "huaicos"):
             for it in d.get(k) or []:
                 lugar, sep, txt = it.partition(":")
+                if it in d["opcionales"]:
+                    continue                    # lo complementario puede quedar fuera: el mapa sigue al mensaje
                 if sep and re.search(r"quebrada|huaico", txt, re.I) and len(lugar) <= 30:
                     for x in re.split(r",\s*|\s+y\s+", lugar.strip()):
                         if x and x not in deps:

@@ -52,7 +52,8 @@ WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 PILL = RGBColor(0xE6, 0xF4, 0xF6)
 RED = RGBColor(0xC4, 0x12, 0x3F)
 
-VERSION = "2026-12-01 (Pacífico Seguros y Salud; WhatsApp formato diciembre)"
+VERSION = "2026-12-01b (Pacífico Seguros y EPS; opcionales se recortan primero)"
+FUENTES_MIN = (7.5, 7.0, 6.5)   # letra mínima que se prueba antes de recortar texto (el respaldo baja hasta 5.5)
 
 FONT_XB = "Nunito ExtraBold"   # títulos con más peso (recursos/fuentes/Nunito-ExtraBold.ttf)
 XB_OK = platform.system() != "Windows"   # en Windows se confirma en instalar_fuentes()
@@ -1777,7 +1778,7 @@ def dibujar_panel_mapa(slide, d, rz, impactos, px, py, pw, ph):
         mw += 0.4
     lx = px + 0.2
     la = pw - 0.35 - mw - 0.25
-    tit_p, fs_tp = "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS Y SALUD", 11.5
+    tit_p, fs_tp = "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS Y EPS", 11.5
     while fs_tp > 8.5 and ancho_pt(tit_p, fs_tp, True) * 1.08 > la * 72:   # el título siempre en una línea
         fs_tp -= 0.5
     texto(slide, lx, py + 0.1, la, 0.26, tit_p, fs_tp, P_BLUE_DK, "xb")
@@ -2104,7 +2105,7 @@ def construir(d, salida_pptx, borrador=False):
     # (no más de 0.08": la leyenda de dos filas necesita su espacio bajo los chips)
     alturas = [EXTRA_AG_TOTAL - r for r in (0.0, 0.08)] if es_mapa else [EXTRA_AG_TOTAL]
     # Días con muchísimo texto: se permite letra algo menor antes que dejar algo tapado
-    pruebas = [(mf, ex) for mf in (7.5, 7.0, 6.5) for ex in alturas]
+    pruebas = [(mf, ex) for mf in FUENTES_MIN for ex in alturas]
     for MIN_FS, EXTRA_AG_TOTAL in pruebas:
         Y1_COMPACTO = 6.08 - EXTRA_AG_TOTAL
         mejor = None
@@ -2122,6 +2123,15 @@ def construir(d, salida_pptx, borrador=False):
             break
     (m, secs, bloques, ESP, _) = mejor
     (cabe, *_), LW, RW, fs, fs2 = m
+    if not cabe and d.get("opcionales"):
+        # Primero se quita lo complementario (no viene del mensaje principal), empezando por lo último
+        quitado = d["opcionales"].pop()
+        for k_ in ("lluvias", "vias", "rios", "huaicos", "calor", "oleaje", "p1"):
+            if quitado in (d.get(k_) or []):
+                d[k_].remove(quitado)
+                print(f"  Aviso: no entraba todo; se omitió lo complementario de «{k_}»: {quitado[:70]}…")
+                break
+        return construir(d, salida_pptx, borrador)
     if not cabe:
         # Último recurso: nunca dejar texto tapado. Se quita la línea más antigua (la última) de la sección
         # más larga y se vuelve a armar la diapositiva.
@@ -2192,7 +2202,7 @@ def construir(d, salida_pptx, borrador=False):
         px, py, pw, ph = LX + 0.22, 5.52, LW - 0.44, 1.2
         panel = caja(slide, px, py, pw, ph, P_TINT, None, MSO_SHAPE.ROUNDED_RECTANGLE, "Panel impacto")
         panel.adjustments[0] = 0.12
-        texto(slide, px + 0.22, py + 0.1, pw - 0.4, 0.3, "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS Y SALUD", 13, P_BLUE_DK, True)
+        texto(slide, px + 0.22, py + 0.1, pw - 0.4, 0.3, "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS Y EPS", 13, P_BLUE_DK, True)
         col_w = (pw - 0.44) / 2
         for j, (etq, ic, col, valor) in enumerate(impactos):
             cx = px + 0.22 + j * col_w
@@ -2208,7 +2218,7 @@ def construir(d, salida_pptx, borrador=False):
     elif compacto:
         panel = caja(slide, px, py, pw, ph, P_TINT, None, MSO_SHAPE.ROUNDED_RECTANGLE, "Panel impacto")
         panel.adjustments[0] = 0.25 if not (hay_agencias or hay_casos) else 0.14
-        texto(slide, px + 0.2, py, 2.4, 0.6, [[("IMPACTO Y EXPOSICIÓN", True, P_BLUE_DK)], [("PACÍFICO SEGUROS Y SALUD", True, P_BLUE_DK)]],
+        texto(slide, px + 0.2, py, 2.4, 0.6, [[("IMPACTO Y EXPOSICIÓN", True, P_BLUE_DK)], [("PACÍFICO SEGUROS Y EPS", True, P_BLUE_DK)]],
               10, anchor=MSO_ANCHOR.MIDDLE)
         resto = pw - 2.6
         col_w = resto / 2

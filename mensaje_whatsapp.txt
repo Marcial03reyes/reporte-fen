@@ -1,8 +1,8 @@
-# Ejecuta:  python "generar reporte fen.py" mensaje_whatsapp.txt   (o el botón ▶ de VS Code)
+# RESPALDO (sin acceso a la API del Observatorio):  python "generar reporte whatsapp.py"   (o el botón ▶ de VS Code)
 # Las líneas que empiezan con # son instrucciones: el script las ignora.
 #
-# Antes de ejecutar, revisa que en la carpeta del script esté el snapshot.json DE HOY
-# (datos del Observatorio Pacífico para el mapa). Si es de otro día, el script te avisa.
+# En este modo TODO el clima sale de este mensaje. El mapa solo aparece si en la carpeta hay un
+# snapshot.json DE HOY; si no, el reporte sale sin mapa.
 # ============================================================
 #  1) Borra el ejemplo y pega aquí el mensaje del Reporte FEN, tal cual llegó por WhatsApp.
 #     Si trae "Medidas", "Recomendaciones" o "Vigencia", se incluyen solas; si no, no pasa nada.
@@ -14,47 +14,58 @@
 # ============================================================
 
 🇵🇪 *REPORTE FENOMENOLÓGICO NACIONAL*
-📅 *Fecha:* 16/11/2026
-🕗 *Corte:* 08:00 horas
+📅 *01/12/2026*
+🕗 *Corte: 08:30 horas*
 
-⛈️ *Lluvias reportadas:*
-- *Tumbes:* Lluvias torrenciales en Capitán Hoyle, distrito de San Jacinto, así como precipitaciones intensas en Corrales y sectores de Contralmirante Villar.
-- *Piura:* Lluvias intensas en Sullana, Chulucanas, Ayabaca, Tambogrande, Morropón y Huancabamba.
-- *Lambayeque:* Precipitaciones en Motupe y Olmos, con aniegos en calles y avenidas.
-- *La Libertad:* Lluvias reportadas en Chepén.
-- *Junín:* Precipitaciones en San Ramón, Chanchamayo, con inundaciones de calles.
-- *Cusco:* Intensas precipitaciones en las provincias de Paruro y Espinar.
+🌧️ *1. REPORTE DE LLUVIAS*
 
-🌊 *Ríos, quebradas y otras afectaciones:*
-- *Tumbes:* Activación de las quebradas Cañaveral, Corralitos y Panales, en Casitas, Contralmirante Villar.
-- *Tumbes:* Activación de la quebrada Cabeza de Vaca, en Corrales, generando el aislamiento de un sector de la población.
-- *Piura:* Activación de la quebrada Río Seco, en la provincia de Morropón.
-- *Piura:* Crecida del río Serrán. Cinco personas quedaron atrapadas sobre el techo de una miniván en medio del cauce.
-- *Costa norte:* No se registran niveles elevados de caudales en los principales ríos monitoreados al momento del corte.
+🌧️ *LLUVIAS EN DESARROLLO:*
+▪️ *PIURA:* Lluvias de ligera intensidad en Paimas, Sapillica, Chulucanas y Salitral.
+▪️ *CAJAMARCA:* Lluvias de moderada intensidad en Chota y Catache (Santa Cruz).
+▪️ *CUSCO:* Lluvias de fuerte intensidad en Pichari (La Convención).
+▪️ *LIMA:* Lima amaneció bajo llovizna intensa. El Senamhi reporta lloviznas dispersas, principalmente en Lima Sur y Centro y advierte que continuarán durante las próximas horas. En Villa El Salvador se registran calles aniegadas.
 
-🏞️ *Huaicos y deslizamientos:*
-- *Cajamarca:* Deslizamiento de piedras y rocas en el km 81 de la carretera PE-3N, sector San Felipe, Jaén.
-- *Cusco:* Afectaciones por lluvias y deterioro de la vía en el sector Ankukunka, provincia de Paruro, con vehículos varados.
+🌧️ *LLUVIAS DURANTE LA MADRUGADA:*
+▪️ *LIMA:* Lloviznas intensas con acumulación de agua en el paso a desnivel de la Av. Pachacútec (Villa María del Triunfo) y en la Av. Mateo Pumacahua, así como en distintos puntos de recurrencia de aniegos.
+▪️ *AREQUIPA:* Lluvias en el tramo Ocoña – La Planchada, que generaron deslizamientos en la Panamericana Sur.
 
-🚧 *Vías restringidas:*
-- *Tumbes:* Tránsito interrumpido en ambos sentidos de la carretera TU-105, sector Cañaveral, km 59 al 60.
-- *Tumbes:* Tránsito interrumpido en ambos sentidos de la carretera TU-105, sector Corralitos, km 54 al 55.
-- *Tumbes:* Tránsito interrumpido en ambos sentidos de la carretera TU-105, sector Panales, km 50 al 51.
-- *Cajamarca:* Tránsito interrumpido en el km 81 de la carretera PE-3N, San Felipe, Jaén, por deslizamiento de piedras. Se realizan trabajos de limpieza con maquinaria pesada.
-- *Cusco:* Dificultades para el tránsito vehicular en el sector Ankukunka, provincia de Paruro, con vehículos varados.
+🌧️ *LLUVIAS DURANTE LA NOCHE:*
+▪️ *HUÁNUCO:* Lluvias intensas en Aucayacu (Leoncio Prado).
 
-📡 *PRONÓSTICO PARA HOY* 
+🚧 *2. VÍAS INTERRUMPIDAS Y RESTRINGIDAS*
 
-- *COSTA:* Posibilidad de precipitaciones ligeras a moderadas en algunos sectores de la costa norte durante el día.
-- *SIERRA:* Se prevén precipitaciones de moderada a fuerte intensidad en sectores de la sierra norte y centro.
-- *SELVA:* Sin información específica en el pronóstico proporcionado.
+📍 *LIMA*
+▪️ Tránsito vehicular cerrado en el paso a desnivel de la Av. Pachacútec (Villa María del Triunfo) por aniego.
 
-*Departamentos bajo aviso 24h (hasta las 13h 16/11):*
-- *Nivel rojo:* Tumbes y Piura.
-- *Nivel naranja:* Áncash, Cajamarca, Huánuco, La Libertad y Lambayeque.
-- *Nivel amarillo:* Amazonas, Apurímac, Arequipa, Ayacucho, Cusco, Huancavelica, Junín, Lima, Madre de Dios, Pasco, Puno, San Martín y Ucayali.
+📍 *AREQUIPA*
+▪️ Tránsito restringido en ambos sentidos en la Panamericana Sur, tramo Ocoña – La Planchada, por deslizamientos. Provías realiza limpieza y retiro de material del km 782 al km 770, en dirección a La Planchada.
 
-📡 Se mantiene el monitoreo.
+🌊 *3. RÍOS Y QUEBRADAS - MONITOREO HIDROLÓGICO*
+
+📍 *PIURA*
+▪️ Río Chira - Estación Pte. Simón Rodríguez (07:00 h): Caudal de 1,313.71 m³/s.
+
+🔄 *4. AGENCIAS*
+
+▪️ Por validar con reportes internos y rondas de seguridad.
+
+🌊 *5. OLEAJES ANÓMALOS*
+
+▪️ Aviso Especial de Oleaje N.° 52-26 vigente hasta el viernes 04/12.
+▪️ *Litoral norte:* Oleaje de moderada intensidad desde la mañana del 01/12, disminuyendo a ligero desde la mañana del 03/12.
+▪️ *Litoral centro (sur de Salaverry – San Juan de Marcona):* Oleaje moderado desde la madrugada del 01/12, con episodios de *fuerte intensidad* en Lima y Callao entre la tarde del 01/12 y la madrugada del 02/12. Disminuiría a ligero desde la madrugada del 03/12.
+▪️ *Litoral sur:* Incremento a moderado desde la mañana del 02/12, disminuyendo a ligero desde la mañana del 03/12.
+▪️ El nivel medio del mar registra anomalías de hasta 70 cm en el litoral norte y de unos 50 cm en la costa central por El Niño, lo que intensifica los efectos del oleaje, sobre todo durante la pleamar.
+
+🌦️ *6. PRONÓSTICO DE HOY*
+
+▪️ *COSTA:* Se mantienen las lluvias de moderada a extrema intensidad hasta el miércoles 02/12, con mayor incidencia en *Tumbes* y la costa interior de *Piura*. En Lima, las lloviznas continuarían durante las próximas horas, principalmente en Lima Sur y Centro.
+
+▪️ *SIERRA:* El aviso del Senamhi abarca 21 departamentos de la costa y la sierra, con posibilidad de granizadas y nevadas. El INDECI advierte que 686 distritos de la costa norte y la sierra podrían verse afectados por huaicos, deslizamientos y otros movimientos en masa entre el 30/11 y el 02/12.
+
+⚠️ *NOTA:* No se descartan lluvias localmente intensas, inundaciones, aniegos, activación de quebradas y afectaciones en vías de comunicación, especialmente en Tumbes y Piura. El río Chira se mantiene en umbral rojo.
+
+📢 *Se mantiene el monitoreo permanente.*
 
 # ============================================================
 #  2) Pega aquí el mensaje de agencias de Pacífico DE HOY, tal cual llegó.
@@ -64,19 +75,10 @@
 # ============================================================
 
 *🏢 IMPACTO FEN – INFRAESTRUCTURA AGENCIAS EDIFICIOS PACIFICO*
-📅Fecha: 16/11/2026
-🕕Corte: 09:24 horas
+📅*Fecha: 01/12/2026*
+🕕*Corte: 08:40 horas*
 
-* Piura: Sin afectaciones reportadas ambos locales.
-* Chiclayo: Sin afectaciones reportadas.
-* Trujillo: Sin afectaciones reportadas.
-* Huancayo: Sin afectaciones reportadas.
-* Arequipa (Yanahuara): Sin afectaciones reportadas.
-* Arequipa (Cayma): Sin afectaciones reportadas.
-* Cusco: Sin afectaciones 
-* Edificios Lima: Sin afectaciones reportadas
-
-*Resumen: Provincia y Lima Sin afectaciones reportadas*
+Resumen: Provincia y Lima Sin afectaciones reportadas
 
 Saludos,
 
@@ -85,7 +87,7 @@ Saludos,
 # Persona 1 y 2: escribe el nombre cuando cada una confirme por WhatsApp.
 #   Sin las dos confirmaciones no se genera el reporte ni se envía el correo.
 [CONFIRMACIONES]
-NUMERO: 009
+NUMERO: 018
 Persona 1: Paola
 Persona 2: Elizabeth
 

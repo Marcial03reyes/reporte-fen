@@ -52,7 +52,7 @@ WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 PILL = RGBColor(0xE6, 0xF4, 0xF6)
 RED = RGBColor(0xC4, 0x12, 0x3F)
 
-VERSION = "2026-11-30 (Piura con 2 locales)"
+VERSION = "2026-12-01 (Pacífico Seguros y Salud; WhatsApp formato diciembre)"
 
 FONT_XB = "Nunito ExtraBold"   # títulos con más peso (recursos/fuentes/Nunito-ExtraBold.ttf)
 XB_OK = platform.system() != "Windows"   # en Windows se confirma en instalar_fuentes()
@@ -384,11 +384,26 @@ def _tipo_seccion(titulo):
 def _leer_whatsapp(lineas, d):
     """Mensaje de WhatsApp pegado tal cual (con emojis, negritas *...* y viñetas ▪️ o -)."""
     actual = None
+    lugar_actual = ""          # "📍 *LIMA*" encabeza las viñetas que siguen (formato de diciembre)
     for raw in lineas:
         if raw.strip().startswith("#"):
             continue
         linea = _limpiar(raw)
         if not linea:
+            continue
+        # Títulos numerados: "1. REPORTE DE LLUVIAS" -> "REPORTE DE LLUVIAS"
+        if not _es_vineta(raw):
+            linea = re.sub(r"^\d{1,2}\.\s+(?=[A-ZÁÉÍÓÚÑ])", "", linea)
+        # Fecha sola en su línea ("📅 *01/12/2026*")
+        if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2,4}", linea.strip()):
+            if not d["fecha"]:
+                d["fecha"] = linea.strip()
+            continue
+        # Lugar como encabezado: "📍 *LIMA*" y luego viñetas sin "Lugar:"
+        if actual not in (None, "agencias", "colab_casos", "ignorar") and not _es_vineta(raw) and \
+                ("📍" in raw or re.fullmatch(r"[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]{2,30}", linea.strip())) and \
+                ":" not in linea and _tipo_seccion(linea) is None:
+            lugar_actual = linea.strip().title().replace(" De ", " de ").replace(" Del ", " del ")
             continue
         low = linea.lower()
         k, sep, valor = linea.partition(":")
@@ -449,6 +464,7 @@ def _leer_whatsapp(lineas, d):
         # ¿Es un título de sección? (no lleva viñeta y no tiene texto después de los dos puntos)
         es_titulo = titulo_posible
         if es_titulo:
+            lugar_actual = ""
             tipo = _tipo_seccion(linea)
             if tipo == "pronostico":
                 actual = "p1" if not d["p1"] else "p2"
@@ -480,6 +496,8 @@ def _leer_whatsapp(lineas, d):
         if actual and actual != "ignorar":
             if re.fullmatch(r"(s/?n|n/?a|sin novedad(es)?|ninguno|ninguna|sin reportes?|-+)\.?", low.strip()):
                 continue                                  # "s/n" = sin novedades: la sección queda en "Sin reportes."
+            if lugar_actual and not re.match(r"^[^:]{2,40}:\s", linea):
+                linea = f"{lugar_actual}: {linea}"
             d[actual].append(_etiqueta_bonita(linea))
     return d
 
@@ -1758,7 +1776,7 @@ def dibujar_panel_mapa(slide, d, rz, impactos, px, py, pw, ph):
         mw += 0.4
     lx = px + 0.2
     la = pw - 0.35 - mw - 0.25
-    tit_p, fs_tp = "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS", 11.5
+    tit_p, fs_tp = "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS Y SALUD", 11.5
     while fs_tp > 8.5 and ancho_pt(tit_p, fs_tp, True) * 1.08 > la * 72:   # el título siempre en una línea
         fs_tp -= 0.5
     texto(slide, lx, py + 0.1, la, 0.26, tit_p, fs_tp, P_BLUE_DK, "xb")
@@ -2173,7 +2191,7 @@ def construir(d, salida_pptx, borrador=False):
         px, py, pw, ph = LX + 0.22, 5.52, LW - 0.44, 1.2
         panel = caja(slide, px, py, pw, ph, P_TINT, None, MSO_SHAPE.ROUNDED_RECTANGLE, "Panel impacto")
         panel.adjustments[0] = 0.12
-        texto(slide, px + 0.22, py + 0.1, pw - 0.4, 0.3, "IMPACTO EN PACÍFICO SEGUROS", 13, P_BLUE_DK, True)
+        texto(slide, px + 0.22, py + 0.1, pw - 0.4, 0.3, "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS Y SALUD", 13, P_BLUE_DK, True)
         col_w = (pw - 0.44) / 2
         for j, (etq, ic, col, valor) in enumerate(impactos):
             cx = px + 0.22 + j * col_w
@@ -2189,12 +2207,12 @@ def construir(d, salida_pptx, borrador=False):
     elif compacto:
         panel = caja(slide, px, py, pw, ph, P_TINT, None, MSO_SHAPE.ROUNDED_RECTANGLE, "Panel impacto")
         panel.adjustments[0] = 0.25 if not (hay_agencias or hay_casos) else 0.14
-        texto(slide, px + 0.2, py, 2.1, 0.6, [[("IMPACTO EN", True, P_BLUE_DK)], [("PACÍFICO SEGUROS", True, P_BLUE_DK)]],
-              11, anchor=MSO_ANCHOR.MIDDLE)
-        resto = pw - 2.35
+        texto(slide, px + 0.2, py, 2.4, 0.6, [[("IMPACTO Y EXPOSICIÓN", True, P_BLUE_DK)], [("PACÍFICO SEGUROS Y SALUD", True, P_BLUE_DK)]],
+              10, anchor=MSO_ANCHOR.MIDDLE)
+        resto = pw - 2.6
         col_w = resto / 2
         for j, (etq, ic, col, valor) in enumerate(impactos):
-            cx = px + 2.25 + j * col_w
+            cx = px + 2.5 + j * col_w
             v = valor or "Sin afectación reportada."
             af = nivel(v)
             if etq == "Colaboradores" and d.get("colab_nivel"):

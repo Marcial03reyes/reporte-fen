@@ -6,8 +6,10 @@ Todo el clima sale del Reporte Fenomenológico Nacional que llega por WhatsApp, 
 mensaje_whatsapp.txt; lo de Pacífico (agencias, colaboradores, confirmaciones) va en el mismo txt.
 
   • No consulta la API del Observatorio.
-  • Mapa: solo si en esta carpeta hay un snapshot.json DE HOY (guardado a mano). Si no, el reporte
-    sale sin mapa (con la fila de impacto de Pacífico de siempre).
+  • Mapa: se arma con el txt. El color sale de la lista "Departamentos bajo aviso de lluvias" (nivel rojo /
+    naranja / amarillo del aviso del SENAMHI) y los íconos de quebrada salen de los hechos del txt
+    (quebradas activadas y huaicos). Si en la carpeta hay un snapshot.json DE HOY, se usa ese.
+    Sin lista de avisos en el txt, el reporte sale sin mapa.
   • Guarda el PPT y el PNG donde diga configuracion.txt (OneDrive) y deja el envío para Power Automate,
     igual que "generar reporte observatorio.py".
 
@@ -21,7 +23,7 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 
-VERSION_WSP = "2026-12-01 (respaldo WhatsApp, sin API)"
+VERSION_WSP = "2026-12-01b (respaldo WhatsApp, sin API, mapa desde el txt)"
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 LIMA = timezone(timedelta(hours=-5))
 
@@ -37,6 +39,7 @@ def _cargar(nombre_archivo, alias):
 
 
 base = _cargar("generar reporte fen.py", "reporte_fen_base")
+_DATOS = {}          # lo leído del txt (lo usa el mapa)
 
 
 def radar_sin_api(carpetas):
@@ -54,9 +57,34 @@ def radar_sin_api(carpetas):
             continue
         if at.strftime("%Y-%m-%d") == hoy:
             return datos, f"snapshot.json de hoy ({ruta})"
-        return None, (f"modo respaldo: no se consulta la API y el snapshot.json es del {at:%d/%m} (no de hoy); "
-                      "el reporte sale sin mapa")
-    return None, "modo respaldo: no se consulta la API y no hay snapshot.json de hoy; el reporte sale sin mapa"
+        break
+    return mapa_desde_txt()
+
+
+def mapa_desde_txt():
+    """Arma, con lo del txt, los mismos datos que el mapa toma del Observatorio:
+    nivel de lluvias por departamento (lista 'bajo aviso') y quebradas/huaicos reportados (solo ícono)."""
+    d = _DATOS
+    niveles = d.get("aviso_lluvias") or {}
+    if not niveles:
+        return None, ("modo respaldo: el txt no trae la lista 'Departamentos bajo aviso de lluvias' "
+                      "(ni hay snapshot.json de hoy); el reporte sale sin mapa")
+    m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", d.get("fecha") or "")
+    dia = f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else datetime.now(LIMA).strftime("%Y-%m-%d")
+    # las sedes toman el nivel del departamento (el txt no trae provincias)
+    provs = {}
+    for ciudad, prov in base.PROV_SEDE.items():
+        dep = base.CIUDAD_DEPTO.get(ciudad, prov)
+        provs.setdefault(base._sin_tildes(dep), []).append(prov)
+    num = d.get("aviso_lluvias_num")
+    filas = [{"eventIds": ["lluvias"], "jornada": dia, "nivel": nv, "departamentos": [dep],
+              "provincias": provs.get(base._sin_tildes(dep), []), "numero_aviso": num}
+             for dep, nv in niveles.items()]
+    datos = {"at": datetime.now(LIMA).isoformat(), "sources": {"senamhi": {"rows": filas}, "indeci": {}},
+             "datasets": {}}
+    print(f"  Mapa armado con el txt: {len(niveles)} dptos bajo aviso de lluvias"
+          + (f" · quebradas/huaicos en {', '.join(d.get('quebradas_hechos') or [])}" if d.get("quebradas_hechos") else ""))
+    return datos, "lista del txt (modo respaldo)"
 
 
 def ordenar_oleaje(d):
@@ -85,6 +113,28 @@ def main():
             d["fecha"] = d.get("ag_fecha") or datetime.now(LIMA).strftime("%d/%m/%Y")
             print(f"  [!] No encontré la fecha del Reporte FEN en el txt; uso {d['fecha']}. "
                   "Si no es correcta, agrega arriba una línea  Fecha: dd/mm/aaaa")
+        # La lista "bajo aviso" del txt pinta el mapa por lluvias (no como quebradas)
+        lista = d.get("aviso_dptos") or {}
+        tit = (d.get("aviso_dptos_titulo") or "").lower()
+        if lista and "quebrada" not in tit:
+            d["aviso_lluvias"] = dict(lista)
+            na = re.search(r"aviso\D{0,12}(\d{3})", tit)
+            d["aviso_lluvias_num"] = int(na.group(1)) if na else None
+            d["aviso_dptos"] = {}
+        # Íconos de quebrada: departamentos con quebradas activadas o huaicos en el txt
+        deps = []
+        for k in ("rios", "huaicos"):
+            for it in d.get(k) or []:
+                lugar, sep, txt = it.partition(":")
+                if sep and re.search(r"quebrada|huaico", txt, re.I) and len(lugar) <= 30:
+                    for x in re.split(r",\s*|\s+y\s+", lugar.strip()):
+                        if x and x not in deps:
+                            deps.append(x)
+        d["quebradas_hechos"] = deps
+        # Con el mapa la columna izquierda se llena: calor y oleaje (avisos) van a la derecha, con el pronóstico
+        d["avisos_derecha"] = bool(d.get("aviso_lluvias"))
+        _DATOS.clear()
+        _DATOS.update(d)
         print("[--] MODO RESPALDO: el clima sale del mensaje de WhatsApp (sin API del Observatorio).")
         return d
 

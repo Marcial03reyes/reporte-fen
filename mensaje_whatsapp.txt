@@ -1,8 +1,11 @@
 # RESPALDO (sin acceso a la API del Observatorio):  python "generar reporte whatsapp.py"   (o el botón ▶ de VS Code)
 # Las líneas que empiezan con # son instrucciones: el script las ignora.
 #
-# En este modo TODO el clima sale de este mensaje. El mapa solo aparece si en la carpeta hay un
-# snapshot.json DE HOY; si no, el reporte sale sin mapa.
+# En este modo TODO el clima sale de este mensaje, también el mapa:
+#   - el color sale de la lista "Departamentos bajo aviso de lluvias" (nivel rojo / naranja / amarillo);
+#     si el WhatsApp no la trae, cópiala del aviso vigente del SENAMHI con ese mismo formato.
+#   - el ícono de quebrada sale de las quebradas activadas y huaicos que trae el mensaje.
+#   Sin esa lista, el reporte sale sin mapa.
 # ============================================================
 #  1) Borra el ejemplo y pega aquí el mensaje del Reporte FEN, tal cual llegó por WhatsApp.
 #     Si trae "Medidas", "Recomendaciones" o "Vigencia", se incluyen solas; si no, no pasa nada.
@@ -22,15 +25,10 @@
 🌧️ *LLUVIAS EN DESARROLLO:*
 ▪️ *LIMA:* Llovizna intensa, principalmente en Lima Sur y Centro; calles aniegadas en Villa El Salvador.
 ▪️ *PIURA:* Lluvias de ligera intensidad en Paimas, Sapillica, Chulucanas y Salitral.
-▪️ *CAJAMARCA:* Lluvias de moderada intensidad en Chota y Catache (Santa Cruz).
-▪️ *CUSCO:* Lluvias de fuerte intensidad en Pichari (La Convención).
+▪️ *SIERRA Y SELVA:* Lluvias moderadas en Chota y Catache (Cajamarca); fuertes en Pichari (Cusco); intensas en la noche en Aucayacu (Huánuco).
 
 🌧️ *LLUVIAS DURANTE LA MADRUGADA:*
 ▪️ *LIMA:* En la madrugada, acumulación de agua en el paso a desnivel de la Av. Pachacútec (Villa María del Triunfo) y en la Av. Mateo Pumacahua.
-▪️ *AREQUIPA:* Lluvias en el tramo Ocoña – La Planchada, que generaron deslizamientos en la Panamericana Sur.
-
-🌧️ *LLUVIAS DURANTE LA NOCHE:*
-▪️ *HUÁNUCO:* Lluvias intensas en Aucayacu (Leoncio Prado).
 
 🚧 *2. VÍAS INTERRUMPIDAS Y RESTRINGIDAS*
 
@@ -40,9 +38,6 @@
 📍 *AREQUIPA*
 ▪️ Tránsito restringido en ambos sentidos en la Panamericana Sur, tramo Ocoña – La Planchada, por deslizamientos; Provías realiza limpieza del km 782 al km 770.
 ▪️ Tránsito interrumpido en el km 3 de la carretera de penetración a Chaparra (Caravelí), por huaico.
-
-📍 *TUMBES*
-▪️ Tránsito interrumpido en la Panamericana Norte, en Zorritos, por la activación de la quebrada Mal Paso (estado actual por verificar).
 
 🏞️ *HUAICOS Y DESLIZAMIENTOS*
 
@@ -55,10 +50,10 @@
 ▪️ Río Chira - Estación Pte. Simón Rodríguez (07:00 h): Caudal de 1,313.71 m³/s.
 
 📍 *TUMBES*
-▪️ Activación de la quebrada Mal Paso, en Zorritos.
+▪️ Activación de la quebrada Mal Paso, en Zorritos; interrumpió el tránsito en la Panamericana Norte (estado actual por verificar).
 
 📍 *SAN MARTÍN*
-▪️ Desborde del río Shilcayo, con calles anegadas, inundaciones en centros educativos de Tarapoto y restricciones al tránsito en La Banda de Shilcayo (29 y 30/11).
+▪️ Desborde del río Shilcayo el 29 y 30/11, con calles anegadas y colegios inundados en Tarapoto.
 
 🔄 *4. AGENCIAS*
 
@@ -67,25 +62,28 @@
 🌊 *5. OLEAJES ANÓMALOS*
 
 ▪️ Aviso Especial de Oleaje N.° 52-26 vigente hasta el viernes 04/12.
-▪️ *Litoral norte:* Oleaje de moderada intensidad desde la mañana del 01/12, disminuyendo a ligero desde la mañana del 03/12.
-▪️ *Litoral centro (sur de Salaverry – San Juan de Marcona):* Oleaje moderado desde la madrugada del 01/12, con episodios de *fuerte intensidad* en Lima y Callao entre la tarde del 01/12 y la madrugada del 02/12. Disminuiría a ligero desde la madrugada del 03/12.
-▪️ *Litoral sur:* Incremento a moderado desde la mañana del 02/12, disminuyendo a ligero desde la mañana del 03/12.
-▪️ El nivel medio del mar registra anomalías de hasta 70 cm en el litoral norte y de unos 50 cm en la costa central por El Niño, lo que intensifica los efectos del oleaje, sobre todo durante la pleamar.
+▪️ *Litoral norte, centro y sur:* Oleaje moderado, con episodios de *fuerte intensidad* en Lima y Callao entre la tarde del 01/12 y la madrugada del 02/12; disminuye a ligero desde el 03/12.
+▪️ *Nivel del mar:* Anomalías de hasta 70 cm en el litoral norte y 50 cm en la costa central por El Niño, que intensifican el oleaje en pleamar.
 
 ☀️ *CALOR*
 ▪️ *Costa y sierra:* El Senamhi prevé que el calor diurno continúe del jueves 03/12 al domingo 06/12.
 
 🌦️ *6. PRONÓSTICO DE HOY*
 
-▪️ *COSTA:* Se mantienen las lluvias de moderada a extrema intensidad hasta el miércoles 02/12, con mayor incidencia en *Tumbes* y la costa interior de *Piura* (nivel rojo en sectores de ambos). En Lima, las lloviznas continuarían durante las próximas horas, principalmente en Lima Sur y Centro.
+▪️ *COSTA:* Lluvias de moderada a extrema intensidad hasta el miércoles 02/12, sobre todo en *Tumbes* y la costa interior de *Piura* (nivel rojo). En Lima continúan las lloviznas en Lima Sur y Centro.
 
-▪️ *SIERRA:* El aviso del Senamhi abarca 21 departamentos de la costa y la sierra, con posibilidad de granizadas y nevadas. El INDECI advierte que 686 distritos de la costa norte y la sierra podrían verse afectados por huaicos, deslizamientos y otros movimientos en masa entre el 30/11 y el 02/12.
+▪️ *SIERRA:* Lluvias con posibilidad de granizadas y nevadas; el INDECI advierte que 686 distritos de la costa norte y la sierra podrían tener huaicos y deslizamientos hasta el 02/12.
 
 ▪️ *SELVA:* Lluvias de ligera a fuerte intensidad, con descargas eléctricas, hasta el miércoles 02/12.
 
 ▪️ *ENFEN:* Mantiene la alerta de El Niño costero y proyecta que su magnitud extraordinaria podría persistir hasta febrero de 2027.
 
-⚠️ *NOTA:* No se descartan lluvias localmente intensas, inundaciones, aniegos, activación de quebradas y afectaciones en vías de comunicación, especialmente en Tumbes y Piura. El río Chira se mantiene en umbral rojo.
+⚠️ *NOTA:* No se descartan inundaciones, aniegos, activación de quebradas y vías afectadas, sobre todo en Tumbes y Piura. El río Chira se mantiene en umbral rojo.
+
+*Departamentos bajo aviso de lluvias (aviso SENAMHI 490, hoy 01/12):*
+- *Nivel rojo:* Tumbes y Piura.
+- *Nivel naranja:* Áncash, Cajamarca, Cusco, Huancavelica, Huánuco, Junín, La Libertad, Lambayeque, Lima, Pasco y Puno.
+- *Nivel amarillo:* Amazonas, Apurímac, Ayacucho, Madre de Dios, San Martín y Ucayali.
 
 📢 *Se mantiene el monitoreo permanente.*
 

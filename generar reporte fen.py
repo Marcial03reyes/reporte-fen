@@ -2867,10 +2867,11 @@ def main():
                                  "sedes" if config["radar_estilo"].startswith("sede") else "avisos")
             rz = d["radar"]
             descargado = origen.startswith("descargado")
-            print("[OK] OBSERVATORIO PACÍFICO: " + ("datos descargados de la página" if descargado
-                  else "la página no respondió; se usan los datos del snapshot.json guardado"))
+            print("[OK] MAPA: " + ("datos descargados del Observatorio Pacífico" if descargado else
+                  "armado con la lista del txt" if "txt" in origen else
+                  "la página del Observatorio no respondió; se usan los datos del snapshot.json guardado"))
             capt = fin_local(datos_radar.get("at"))
-            if capt:
+            if capt and "txt" not in origen:
                 print(f"  Datos del {capt[8:]}/{capt[5:7]}/{capt[:4]}"
                       + ("" if descargado else f" (archivo: {os.path.join(carpeta_script, 'snapshot.json')})"))
             usar_lista_wsp(d, rz)

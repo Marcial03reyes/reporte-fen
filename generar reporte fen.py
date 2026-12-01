@@ -132,6 +132,10 @@ def _linea_colaborador(d, linea):
         linea = linea[0].upper() + linea[1:]
     if re.fullmatch(r"(s/?n|sin afectaci[oó]n.*|ninguno|ninguna|-+)\.?", linea, re.I):
         return
+    mn = re.match(r"^nota\s*:\s*(.+)$", linea, re.I)
+    if mn:                      # "Nota: se mantiene la misma situación…" -> va entre paréntesis junto al total
+        d["colab_nota"] = mn.group(1).strip().rstrip(".")
+        return
     # Término genérico: "colaboradora(s)" -> "colaborador(es)"
     linea = re.sub(r"\bcolaboradoras\b", "colaboradores", linea, flags=re.I)
     linea = re.sub(r"\bcolaboradora\b", "colaborador", linea, flags=re.I)
@@ -207,6 +211,15 @@ def resumen_por_tipo(casos):
 
 
 def resolver_colaboradores(d):
+    """Arma 'Colaboradores' y, si hay 'Nota:' en la sección, la agrega entre paréntesis (también en el correo)."""
+    _resolver_colaboradores(d)
+    if d.get("colab_nota") and d.get("colab_casos") and d["colab_nota"].lower() not in (d.get("colab") or "").lower():
+        nota = d["colab_nota"]
+        d["colab"] = (d.get("colab") or "").rstrip(".") + f" ({nota[:1].lower() + nota[1:]})."
+    return d
+
+
+def _resolver_colaboradores(d):
     """Si hay casos en [COLABORADORES AFECTADOS], arma el texto de 'Colaboradores' y su nivel."""
     if not d["colab_casos"]:
         return d
@@ -1801,6 +1814,9 @@ def dibujar_panel_mapa(slide, d, rz, impactos, px, py, pw, ph):
             tot = d.get("colab_total") or sum(int(m_.group(1)) for c_ in d["colab_casos"]
                                               for m_ in [re.search(r"\b(\d+)\b", c_.partition(":")[2])] if m_)
             v = str(tot) if tot else ""
+            if d.get("colab_nota"):
+                nota = d["colab_nota"]
+                v = (v + " " if v else "") + f"({nota[:1].lower() + nota[1:]})"
         chip(slide, lx + 0.48, y, ancho_chip, 0.36, etq, v, af, fs_chip)
         y += 0.41
         if etq.startswith("Sedes") and d.get("agencias_locales"):     # un renglón por local: "Piura (Jr. Libertad): …"

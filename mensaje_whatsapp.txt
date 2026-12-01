@@ -114,7 +114,9 @@ Persona 2: Elizabeth
 #   Si no hay casos, deja la sección vacía.  Ejemplos:
 #   Lima: 5 colaboradores con filtraciones en sus viviendas, en evaluación.
 #   Chiclayo: 1 colaborador con dengue, en vigilancia médica.
+#   Nota: se mantiene la misma situación de colaboradores.   (sale entre paréntesis junto al total)
 [COLABORADORES AFECTADOS]
+Nota: Se mantiene la misma situación de colaboradores.
 Piura: 17 viviendas de colaboradores inundadas.
 Chiclayo: 1 colaborador con dengue; bajo control y sin hospitalización.
 Lima: 1 colaborador con dengue; bajo control y sin hospitalización.

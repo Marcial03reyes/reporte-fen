@@ -15,18 +15,18 @@
 
 🇵🇪 *REPORTE FENOMENOLÓGICO NACIONAL*
 📅 *01/12/2026*
-🕗 *Corte: 08:30 horas*
+🕗 *Corte: 11:07 horas*
 
 🌧️ *1. REPORTE DE LLUVIAS*
 
 🌧️ *LLUVIAS EN DESARROLLO:*
+▪️ *LIMA:* Llovizna intensa, principalmente en Lima Sur y Centro; calles aniegadas en Villa El Salvador.
 ▪️ *PIURA:* Lluvias de ligera intensidad en Paimas, Sapillica, Chulucanas y Salitral.
 ▪️ *CAJAMARCA:* Lluvias de moderada intensidad en Chota y Catache (Santa Cruz).
 ▪️ *CUSCO:* Lluvias de fuerte intensidad en Pichari (La Convención).
-▪️ *LIMA:* Lima amaneció bajo llovizna intensa. El Senamhi reporta lloviznas dispersas, principalmente en Lima Sur y Centro y advierte que continuarán durante las próximas horas. En Villa El Salvador se registran calles aniegadas.
 
 🌧️ *LLUVIAS DURANTE LA MADRUGADA:*
-▪️ *LIMA:* Lloviznas intensas con acumulación de agua en el paso a desnivel de la Av. Pachacútec (Villa María del Triunfo) y en la Av. Mateo Pumacahua, así como en distintos puntos de recurrencia de aniegos.
+▪️ *LIMA:* En la madrugada, acumulación de agua en el paso a desnivel de la Av. Pachacútec (Villa María del Triunfo) y en la Av. Mateo Pumacahua.
 ▪️ *AREQUIPA:* Lluvias en el tramo Ocoña – La Planchada, que generaron deslizamientos en la Panamericana Sur.
 
 🌧️ *LLUVIAS DURANTE LA NOCHE:*
@@ -38,12 +38,27 @@
 ▪️ Tránsito vehicular cerrado en el paso a desnivel de la Av. Pachacútec (Villa María del Triunfo) por aniego.
 
 📍 *AREQUIPA*
-▪️ Tránsito restringido en ambos sentidos en la Panamericana Sur, tramo Ocoña – La Planchada, por deslizamientos. Provías realiza limpieza y retiro de material del km 782 al km 770, en dirección a La Planchada.
+▪️ Tránsito restringido en ambos sentidos en la Panamericana Sur, tramo Ocoña – La Planchada, por deslizamientos; Provías realiza limpieza del km 782 al km 770.
+▪️ Tránsito interrumpido en el km 3 de la carretera de penetración a Chaparra (Caravelí), por huaico.
+
+📍 *TUMBES*
+▪️ Tránsito interrumpido en la Panamericana Norte, en Zorritos, por la activación de la quebrada Mal Paso (estado actual por verificar).
+
+🏞️ *HUAICOS Y DESLIZAMIENTOS*
+
+📍 *AREQUIPA*
+▪️ Huaico a las 4:00 a. m. de hoy en el distrito de Chaparra, provincia de Caravelí, con daños a la infraestructura vial (confirmado por el COEN).
 
 🌊 *3. RÍOS Y QUEBRADAS - MONITOREO HIDROLÓGICO*
 
 📍 *PIURA*
 ▪️ Río Chira - Estación Pte. Simón Rodríguez (07:00 h): Caudal de 1,313.71 m³/s.
+
+📍 *TUMBES*
+▪️ Activación de la quebrada Mal Paso, en Zorritos.
+
+📍 *SAN MARTÍN*
+▪️ Desborde del río Shilcayo, con calles anegadas, inundaciones en centros educativos de Tarapoto y restricciones al tránsito en La Banda de Shilcayo (29 y 30/11).
 
 🔄 *4. AGENCIAS*
 
@@ -57,11 +72,18 @@
 ▪️ *Litoral sur:* Incremento a moderado desde la mañana del 02/12, disminuyendo a ligero desde la mañana del 03/12.
 ▪️ El nivel medio del mar registra anomalías de hasta 70 cm en el litoral norte y de unos 50 cm en la costa central por El Niño, lo que intensifica los efectos del oleaje, sobre todo durante la pleamar.
 
+☀️ *CALOR*
+▪️ *Costa y sierra:* El Senamhi prevé que el calor diurno continúe del jueves 03/12 al domingo 06/12.
+
 🌦️ *6. PRONÓSTICO DE HOY*
 
-▪️ *COSTA:* Se mantienen las lluvias de moderada a extrema intensidad hasta el miércoles 02/12, con mayor incidencia en *Tumbes* y la costa interior de *Piura*. En Lima, las lloviznas continuarían durante las próximas horas, principalmente en Lima Sur y Centro.
+▪️ *COSTA:* Se mantienen las lluvias de moderada a extrema intensidad hasta el miércoles 02/12, con mayor incidencia en *Tumbes* y la costa interior de *Piura* (nivel rojo en sectores de ambos). En Lima, las lloviznas continuarían durante las próximas horas, principalmente en Lima Sur y Centro.
 
 ▪️ *SIERRA:* El aviso del Senamhi abarca 21 departamentos de la costa y la sierra, con posibilidad de granizadas y nevadas. El INDECI advierte que 686 distritos de la costa norte y la sierra podrían verse afectados por huaicos, deslizamientos y otros movimientos en masa entre el 30/11 y el 02/12.
+
+▪️ *SELVA:* Lluvias de ligera a fuerte intensidad, con descargas eléctricas, hasta el miércoles 02/12.
+
+▪️ *ENFEN:* Mantiene la alerta de El Niño costero y proyecta que su magnitud extraordinaria podría persistir hasta febrero de 2027.
 
 ⚠️ *NOTA:* No se descartan lluvias localmente intensas, inundaciones, aniegos, activación de quebradas y afectaciones en vías de comunicación, especialmente en Tumbes y Piura. El río Chira se mantiene en umbral rojo.
 

@@ -80,6 +80,11 @@ def main():
 
     def leer_respaldo(ruta):
         d = ordenar_oleaje(leer_orig(ruta))
+        if not d.get("fecha"):
+            # el mensaje no trajo una fecha que se pueda leer: la del mensaje de agencias o, si no, la de hoy
+            d["fecha"] = d.get("ag_fecha") or datetime.now(LIMA).strftime("%d/%m/%Y")
+            print(f"  [!] No encontré la fecha del Reporte FEN en el txt; uso {d['fecha']}. "
+                  "Si no es correcta, agrega arriba una línea  Fecha: dd/mm/aaaa")
         print("[--] MODO RESPALDO: el clima sale del mensaje de WhatsApp (sin API del Observatorio).")
         return d
 

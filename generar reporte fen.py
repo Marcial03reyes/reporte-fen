@@ -395,9 +395,10 @@ def _leer_whatsapp(lineas, d):
         if not _es_vineta(raw):
             linea = re.sub(r"^\d{1,2}\.\s+(?=[A-ZÁÉÍÓÚÑ])", "", linea)
         # Fecha sola en su línea ("📅 *01/12/2026*")
-        if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2,4}", linea.strip()):
+        mfecha = re.fullmatch(r"[^\w/]*(?:fecha\s*:?\s*)?(\d{1,2}/\d{1,2}/\d{2,4})[^\w/]*", linea.strip(), re.I)
+        if mfecha:                                  # con emojis, negritas o espacios invisibles alrededor
             if not d["fecha"]:
-                d["fecha"] = linea.strip()
+                d["fecha"] = mfecha.group(1)
             continue
         # Lugar como encabezado: "📍 *LIMA*" y luego viñetas sin "Lugar:"
         if actual not in (None, "agencias", "colab_casos", "ignorar") and not _es_vineta(raw) and \

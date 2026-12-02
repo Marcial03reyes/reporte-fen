@@ -2515,11 +2515,13 @@ def armar_correo(d, conf, img_src="cid:reporte_fen"):
                       + "".join(f"<li>{html.escape(c)}</li>" for c in d["colab_casos"]) + "</ul>")
         return linea
 
+    # párrafo opcional (lo pone la propuesta: aviso de que el reporte ahora incluye el impacto de siniestros)
+    nota_html = f'<p>{html.escape(d["nota_correo"])}</p>' if d.get("nota_correo") else ""
     cuerpo = f"""<div style="font-family:Aptos,Calibri,Arial,sans-serif;font-size:11pt;color:#000000">
 <p>{html.escape(saludo)}</p>
 <p>Según lo coordinado en el último Comité FEN, compartimos el estado de afectación asociados en los frentes de
 Infraestructura y Colaboradores, con el objetivo de mantener visibilidad sobre cualquier impacto que pudiera presentarse.</p>
-<p>&nbsp;</p>
+{nota_html}<p>&nbsp;</p>
 <p style="margin:6px 0">Estado actual:</p>
 {estado("Infraestructura", d["sedes"])}
 {estado("Colaboradores", d["colab"])}

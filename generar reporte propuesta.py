@@ -85,6 +85,12 @@ ENVIAR_A_ONEDRIVE = False
 #    False = no se muestra: cada línea lleva solo "Contraesperado bruto PACÍFICO".
 #    True  = vuelve la segunda fila con el desembolso.
 MOSTRAR_DESEMBOLSO = False
+
+# 7) PÁRRAFO EXTRA EN EL CORREO (va debajo de "Según lo coordinado en el último Comité FEN…")
+#    {fecha} se reemplaza por FECHA_INICIO_SINIESTROS. Para que no salga, deja  NOTA_CORREO = ""
+FECHA_INICIO_SINIESTROS = "02/12/2026"
+NOTA_CORREO = ("A partir del {fecha}, el reporte incluye el análisis del impacto bruto de siniestros "
+               "en las líneas de Autos, Propiedad y Empresas.")
 # ══════════════════════════════════════════════════════════════════════════════════════════════════
 
 
@@ -560,6 +566,8 @@ def main():
             # <<< FIN OPCIÓN 1
             d["siniestros"] = sn
             d["siniestros_alto"] = alto_tarjeta(sn)
+            if NOTA_CORREO:
+                d["nota_correo"] = NOTA_CORREO.format(fecha=FECHA_INICIO_SINIESTROS)
             print(f"[OK] SINIESTROS ({sn['archivo']}) · TC {sn['tc']:.2f} ({sn['origen_tc']}) · opción {'2' if sn['grafico'] == 'B' else '1'}")
             for ln in sn.get("por_linea", []) + sn["lineas"]:
                 print(f"     {ln['nombre']}: {ln['cant']} siniestros · neto (retenido) {soles(ln['neto'])} de "

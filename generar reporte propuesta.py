@@ -464,15 +464,17 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
             nom = f"{etiqueta} {ln['nombre']}"
             real, est = ln[clave], ln[clave_est]
             # etiqueta con su color y, debajo, la barra (riel = presupuestado; pintado = real)
-            B.texto(slide, xi, sy, w_lab + 0.1, 0.16, [[(etiqueta, False, B.P_INK)]], 7,
+            B.texto(slide, xi, sy - 0.01, w_lab + 0.1, 0.15, [[(etiqueta, False, B.P_INK)]], 7,
                     anchor=B.MSO_ANCHOR.MIDDLE, nombre="Etiqueta " + nom)
-            _barra(slide, xi, sy + 0.18, w_lab, 0.065, real, est, color, nom)
+            y_barra = sy + 0.16
+            _barra(slide, xi, y_barra, w_lab, 0.065, real, est, color, nom)
             fila = [(x_real, COL_REAL, [(soles(real), True, B.P_INK)]),
                     (x_pres, COL_PRES, [(soles(est), False, gris)] if est else [("por definir", False, gris)]),
                     (x_pct, COL_PCT, [(pct(real, est), True, B.P_INK)] if est else [("–", False, gris)])]
             for xc, wc, partes in fila:
-                B.texto(slide, xc - 0.04, sy, wc + 0.08, FILA_MEDIDA - 0.03, [partes], 8, align=B.PP_ALIGN.CENTER,
-                        anchor=B.MSO_ANCHOR.MIDDLE)
+                # los montos van a la altura de la barra (centrados con ella), no de la etiqueta
+                B.texto(slide, xc - 0.04, y_barra + 0.0325 - 0.08, wc + 0.08, 0.16, [partes], 8,
+                        align=B.PP_ALIGN.CENTER, anchor=B.MSO_ANCHOR.MIDDLE)
             sy += FILA_MEDIDA
         yy = sy + 0.04
     if pies:                                        # notas al pie (p. ej. * Autos sin reaseguro)

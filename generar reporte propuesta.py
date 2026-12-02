@@ -24,7 +24,7 @@ import re
 import sys
 import warnings
 
-VERSION_PROP = "2026-12-02 (leyenda de montos en la tarjeta de siniestros)"
+VERSION_PROP = "2026-12-02b (Impacto de siniestros: monto real vs. presupuestado; compensación al cliente y desembolso Pacífico)"
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(CARPETA, "reporte_generado_propuesta")
 TC_DEF = 3.55
@@ -47,10 +47,15 @@ TC_DEF = 3.55
 LINEAS = [
     #  NOMBRE          NETO           BRUTO          LÍNEAS DEL EXCEL
     # ("VIDA",                  0,             0,  ["vida"]),
-    ("AUTOS",                   0,             0,  ["autos", "auto", "vehiculos"]),
+    ("AUTOS",           5_900_000,    24_500_000,  ["autos", "auto", "vehiculos"]),
     ("PROPIEDAD",      11_900_000,   202_500_000,  ["vivienda", "negocios"]),
     ("EMPRESAS",       23_600_000,   440_100_000,  ["comerciales"]),
 ]
+
+# 1b) NOTA DE UNA LÍNEA: sale con * junto al nombre y la nota al pie de la tarjeta (borra la fila para quitarla)
+NOTAS_LINEA = {
+    "AUTOS": "Ninguna de las pólizas de autos cuenta con reaseguro hasta la fecha.",
+}
 
 # 2) TIPO DE CAMBIO para pasar a soles los montos en dólares del Excel.
 #    Para usar el mismo que trae el Excel, escribe  TIPO_CAMBIO = None
@@ -298,9 +303,22 @@ def icono_linea(nombre):
 
 
 def medidas(sn):
-    """Las barras de cada fila (en las dos opciones): primero bruto, debajo neto de reaseguro."""
-    return [("Impacto bruto", "bruto", "bruto_est", C_BRUTO),
-            ("Impacto neto de reaseguro", "neto", "neto_est", C_NETO)]
+    """Las barras de cada fila (en las dos opciones):
+    bruto (monto directo)  = compensación pagada al cliente;  neto (monto retenido) = desembolso de Pacífico."""
+    return [("Compensación pagada al cliente", "bruto", "bruto_est", C_BRUTO),
+            ("Desembolso PACÍFICO", "neto", "neto_est", C_NETO)]
+
+
+def marcas_notas(sn):
+    """{'AUTOS': '*'} para las líneas con nota (en el orden de la tarjeta) y la lista de notas al pie."""
+    marcas, pies = {}, []
+    nombres = [l_["nombre"] for l_ in (sn.get("por_linea") or sn["lineas"])]
+    for nom in nombres:
+        nota = next((t for k, t in NOTAS_LINEA.items() if _norm(k).upper() == _norm(nom).upper()), None)
+        if nota:
+            marcas[nom] = "*" * (len(pies) + 1)
+            pies.append(f"{marcas[nom]} {nota}")
+    return marcas, pies
 
 
 def _unir(xs):
@@ -318,7 +336,8 @@ def total_de(sn):
     partes = []
     for l_ in ls:
         ex = [e for e in excel.get(l_["nombre"], []) if e]
-        nom = l_["nombre"].capitalize()
+        nom = l_["nombre"].capitalize() + ("*" if any(_norm(k).upper() == _norm(l_["nombre"]).upper()
+                                                       for k in NOTAS_LINEA) else "")
         # el detalle del Excel solo cuando la línea suma varias (Propiedad = Vivienda y Negocios)
         partes.append(f"{nom} ({_unir([e.capitalize() for e in ex])})" if len(ex) > 1 and
                       _norm(ex[0]) not in ("autos", "auto") else nom)
@@ -327,30 +346,18 @@ def total_de(sn):
              **{k: sum(l_[k] for l_ in ls) for k in ("bruto", "bruto_est", "neto", "neto_est")}}]
 
 
+# Columnas de los montos (pulgadas): monto real · monto presupuestado · % de avance
+COL_REAL, COL_PRES, COL_PCT = 0.62, 0.74, 0.46
+FILA_MEDIDA = 0.27
+
+
 def alto_tarjeta(sn):
     n, m = len(sn["lineas"]), len(medidas(sn))
-    por_linea = (0.27 + 0.31 * m + 0.07) if n <= 2 else (0.26 + 0.19 * m + 0.05)
+    lado = 0.22 if n > 2 else 0.26
+    por_linea = lado + 0.04 + FILA_MEDIDA * m + 0.04
     extra = 0.2 if any(l_.get("incluye") for l_ in sn["lineas"]) else 0.0
-    return 0.38 + 0.12 + 0.06 + n * por_linea + extra + ALTO_LEYENDA
-
-
-ALTO_LEYENDA = 0.56     # leyenda al pie de la tarjeta: qué es cada monto
-
-
-def dibujar_leyenda(slide, x0, y, ancho):
-    """Cómo leer cada barra: real (del Excel) de estimado (digitado) · % de avance."""
-    B = base
-    gris = B.P_GREY
-    ln_ = B.caja(slide, x0, y, ancho, 0.012, B.P_LINE, None, nombre="Leyenda siniestros separador")
-    filas = [
-        [("Cómo leer: ", True, B.P_INK), ("S/ real ", True, gris), ("de ", False, gris), ("S/ estimado", False, gris),
-         (" · % de avance", True, gris)],
-        [("■ ", True, B.RGBColor(*C_BRUTO)), ("Bruto: ", True, B.P_INK), ("monto directo ", True, gris),
-         ("de ", False, gris), ("monto bruto estimado", False, gris)],
-        [("■ ", True, B.RGBColor(*C_NETO)), ("Neto de reaseguro: ", True, B.P_INK), ("monto retenido ", True, gris),
-         ("de ", False, gris), ("monto neto de reaseguro estimado", False, gris)],
-    ]
-    B.texto(slide, x0, y + 0.05, ancho, ALTO_LEYENDA - 0.08, filas, 7, nombre="Leyenda siniestros")
+    _, pies = marcas_notas(sn)
+    return 0.38 + 0.1 + 0.3 + n * por_linea + extra + 0.17 * len(pies) + 0.1
 
 
 def _barra(slide, x, y, w, h, real, est, color, nombre):
@@ -381,23 +388,37 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
     hb = B.caja(slide, x, y, w, head, B.P_TINT, None, B.MSO_SHAPE.ROUND_2_SAME_RECTANGLE, "Tarjeta siniestros encabezado")
     hb.adjustments[0] = 0.32
     hb.adjustments[1] = 0.0
-    B.texto(slide, x + 0.3, y, w * 0.75, head, "SINIESTROS TOTALES" if sn.get("por_linea") else "SINIESTROS POR LÍNEA", 12, B.P_BLUE_DK, "xb",
-            anchor=B.MSO_ANCHOR.MIDDLE)
+    B.texto(slide, x + 0.3, y, w * 0.75, head, "SINIESTROS TOTALES" if sn.get("por_linea") else "IMPACTO DE SINIESTROS",
+            12, B.P_BLUE_DK, "xb", anchor=B.MSO_ANCHOR.MIDDLE)
     B.texto(slide, x + w * 0.55, y, w * 0.45 - 0.25, head, f"En soles · TC {sn['tc']:.2f}", 8,
             B.P_GREY, align=B.PP_ALIGN.RIGHT, anchor=B.MSO_ANCHOR.MIDDLE)
 
     x0, ancho = x + 0.3, w - 0.6
     ms = medidas(sn)
-    compacta = len(sn["lineas"]) > 2           # 3 o 4 líneas: etiqueta, barra y monto en un solo renglón
-    alto_linea = (h - head - 0.18 - ALTO_LEYENDA) / len(sn["lineas"])   # (con "incluye" la única fila usa todo el alto)
-    dibujar_leyenda(slide, x0, y + h - ALTO_LEYENDA - 0.06, ancho)
-    yy = y + head + 0.1
+    marcas, pies = marcas_notas(sn)
+    compacta = len(sn["lineas"]) > 2
     lado = 0.22 if compacta else 0.26               # ícono de la línea; todo lo demás se alinea a su derecha
-    xi, ai = x0 + lado + 0.08, ancho - lado - 0.08
+    es_total = sn["lineas"] and sn["lineas"][0]["nombre"] == "TOTAL"
+    xi = x0 if es_total else x0 + lado + 0.08
+    ai = x0 + ancho - xi
+    # columnas de montos, a la derecha; la etiqueta y su barra a la izquierda
+    x_pct = x0 + ancho - COL_PCT
+    x_pres = x_pct - COL_PRES
+    x_real = x_pres - COL_REAL
+    w_lab = x_real - xi - 0.12
+
+    # encabezado de las columnas (una sola vez)
+    yy = y + head + 0.08
+    gris = B.P_GREY
+    for xc, wc, t1, t2 in ((x_real - 0.1, COL_REAL + 0.1, "Monto", "real"),
+                           (x_pres - 0.1, COL_PRES + 0.1, "Monto", "presupuestado"), (x_pct, COL_PCT, "%", "avance")):
+        B.texto(slide, xc, yy, wc, 0.28, [[(t1, True, gris)], [(t2, True, gris)]], 7, align=B.PP_ALIGN.RIGHT,
+                anchor=B.MSO_ANCHOR.BOTTOM, nombre=f"Columna {t1} {t2}")
+    yy += 0.32
+
     for ln in sn["lineas"]:
         if ln["nombre"] == "TOTAL":
             # OPCIÓN 1: sin ícono; el n.º de siniestros va en una etiqueta del color del total
-            xi, ai = x0, ancho
             fs_t = 9
             w_t = B.ancho_pt("TOTAL", fs_t, "xb") / 72 + 0.12
             B.texto(slide, x0, yy, w_t, lado, [[("TOTAL", "xb", B.P_INK)]], fs_t, anchor=B.MSO_ANCHOR.MIDDLE,
@@ -411,35 +432,34 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
                     align=B.PP_ALIGN.CENTER, anchor=B.MSO_ANCHOR.MIDDLE, nombre="Total siniestros texto")
         else:
             # renglón del nombre: ícono y texto con el mismo alto y centrados (quedan alineados)
-            xi, ai = x0 + lado + 0.08, ancho - lado - 0.08
             B.icono(slide, icono_linea(ln["nombre"]), x0, yy, lado)
             B.texto(slide, xi, yy, ai, lado,
-                    [[(ln["nombre"].upper(), "xb", B.P_INK),
-                      (f"  {ln['cant']} siniestros" + (f" · {ln['detalle']}" if ln.get("detalle") else ""), False,
-                       B.P_GREY)]],
+                    [[(ln["nombre"].upper() + marcas.get(ln["nombre"], ""), "xb", B.P_INK),
+                      (f"  {ln['cant']} siniestros", False, gris)]],
                     8.5 if compacta else 9, anchor=B.MSO_ANCHOR.MIDDLE, nombre="Fila " + ln["nombre"])
         sy = yy + lado + 0.04
         if ln.get("incluye"):                      # opción 1: qué categorías suma el total
-            B.texto(slide, xi, sy - 0.02, ai, 0.18, [[(ln["incluye"], False, B.P_GREY)]], 7.5, nombre="Total incluye")
+            B.texto(slide, xi, sy - 0.02, ai, 0.18, [[(ln["incluye"], False, gris)]], 7.5, nombre="Total incluye")
             sy += 0.2
         for etiqueta, clave, clave_est, color in ms:
             nom = f"{etiqueta} {ln['nombre']}"
-            if compacta:
-                corta = "Neto de reaseguro" if clave == "neto" else "Bruto"
-                B.texto(slide, xi, sy, 1.15, 0.18, [[("■ ", True, B.RGBColor(*color)), (corta, False, B.P_GREY)]], 7.5,
+            real, est = ln[clave], ln[clave_est]
+            # etiqueta con su color y, debajo, la barra (riel = presupuestado; pintado = real)
+            B.texto(slide, xi, sy, w_lab + 0.1, 0.16, [[("■ ", True, B.RGBColor(*color)), (etiqueta, False, B.P_INK)]], 7,
+                    anchor=B.MSO_ANCHOR.MIDDLE, nombre="Etiqueta " + nom)
+            _barra(slide, xi + 0.14, sy + 0.18, w_lab - 0.14, 0.065, real, est, color, nom)
+            fila = [(x_real, COL_REAL, [(soles(real), True, B.P_INK)]),
+                    (x_pres, COL_PRES, [(soles(est), False, gris)] if est else [("por definir", False, gris)]),
+                    (x_pct, COL_PCT, [(pct(real, est), True, B.P_INK)] if est else [("–", False, gris)])]
+            for xc, wc, partes in fila:
+                B.texto(slide, xc, sy, wc, FILA_MEDIDA - 0.03, [partes], 8, align=B.PP_ALIGN.RIGHT,
                         anchor=B.MSO_ANCHOR.MIDDLE)
-                ab = ai - 1.2 - 1.75
-                _barra(slide, xi + 1.2, sy + 0.045, ab, 0.09, ln[clave], ln[clave_est], color, nom)
-                B.texto(slide, xi + ai - 1.7, sy, 1.7, 0.18, [_valor(ln, clave, clave_est)], 7.5,
-                        align=B.PP_ALIGN.RIGHT, anchor=B.MSO_ANCHOR.MIDDLE)
-                sy += 0.19
-            else:
-                B.texto(slide, xi, sy, ai * 0.5, 0.17, [[(etiqueta, False, B.P_GREY)]], 8)
-                B.texto(slide, xi + ai * 0.4, sy, ai * 0.6, 0.17, [_valor(ln, clave, clave_est)], 8,
-                        align=B.PP_ALIGN.RIGHT)
-                _barra(slide, xi, sy + 0.18, ai, 0.1, ln[clave], ln[clave_est], color, nom)
-                sy += 0.31
-        yy += alto_linea
+            sy += FILA_MEDIDA
+        yy = sy + 0.04
+    if pies:                                        # notas al pie (p. ej. * Autos sin reaseguro)
+        B.texto(slide, x0, y + h - 0.12 - 0.17 * len(pies), ancho, 0.17 * len(pies),
+                [[(t, False, gris)] for t in pies], 7, nombre="Notas siniestros")
+
 
 # ---------------------------------------------------------------- arranque
 def main():

@@ -54,7 +54,7 @@ LINEAS = [
 
 # 1b) NOTA DE UNA LÍNEA: sale con * junto al nombre y la nota al pie de la tarjeta (borra la fila para quitarla)
 NOTAS_LINEA = {
-    "AUTOS": "Ninguna de las pólizas de autos cuenta con reaseguro hasta la fecha.",
+    # "AUTOS": "Ninguna de las pólizas de autos cuenta con reaseguro hasta la fecha.",
 }
 
 # 2) TIPO DE CAMBIO para pasar a soles los montos en dólares del Excel.
@@ -430,10 +430,16 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
     hb = B.caja(slide, x, y, w, head, B.P_TINT, None, B.MSO_SHAPE.ROUND_2_SAME_RECTANGLE, "Tarjeta siniestros encabezado")
     hb.adjustments[0] = 0.32
     hb.adjustments[1] = 0.0
-    B.texto(slide, x + 0.3, y, w * 0.75, head, "SINIESTROS TOTALES" if sn.get("por_linea") else
-            "IMPACTO DE SINIESTROS" if MOSTRAR_DESEMBOLSO else "IMPACTO DE SINIESTROS BRUTOS",
-            12, B.P_BLUE_DK, "xb", anchor=B.MSO_ANCHOR.MIDDLE)
-    B.texto(slide, x + w * 0.55, y, w * 0.45 - 0.25, head, f"En soles · TC {sn['tc']:.2f}", 8,
+    titulo = ("SINIESTROS TOTALES" if sn.get("por_linea") else
+              "IMPACTO DE SINIESTROS" if MOSTRAR_DESEMBOLSO else "IMPACTO DE SINIESTROS BRUTOS")
+    sub = f"En soles · TC {sn['tc']:.2f}"
+    w_sub = B.ancho_pt(sub, 8, False) / 72 + 0.05
+    libre = w - 0.3 - 0.25 - w_sub - 0.15           # lo que queda para el título sin pisar "En soles · TC"
+    fs_t = 12.0
+    while fs_t > 9 and B.ancho_pt(titulo, fs_t, "xb") / 72 * 1.04 > libre:
+        fs_t -= 0.5                                # columna angosta: el título se achica un poco
+    B.texto(slide, x + 0.3, y, libre + 0.1, head, titulo, fs_t, B.P_BLUE_DK, "xb", anchor=B.MSO_ANCHOR.MIDDLE)
+    B.texto(slide, x + w - 0.25 - w_sub, y, w_sub, head, sub, 8,
             B.P_GREY, align=B.PP_ALIGN.RIGHT, anchor=B.MSO_ANCHOR.MIDDLE)
 
     x0, ancho = x + 0.3, w - 0.6

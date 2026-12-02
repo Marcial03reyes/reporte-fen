@@ -445,9 +445,9 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
             nom = f"{etiqueta} {ln['nombre']}"
             real, est = ln[clave], ln[clave_est]
             # etiqueta con su color y, debajo, la barra (riel = presupuestado; pintado = real)
-            B.texto(slide, xi, sy, w_lab + 0.1, 0.16, [[("■ ", True, B.RGBColor(*color)), (etiqueta, False, B.P_INK)]], 7,
+            B.texto(slide, xi, sy, w_lab + 0.1, 0.16, [[(etiqueta, False, B.P_INK)]], 7,
                     anchor=B.MSO_ANCHOR.MIDDLE, nombre="Etiqueta " + nom)
-            _barra(slide, xi + 0.14, sy + 0.18, w_lab - 0.14, 0.065, real, est, color, nom)
+            _barra(slide, xi, sy + 0.18, w_lab, 0.065, real, est, color, nom)
             fila = [(x_real, COL_REAL, [(soles(real), True, B.P_INK)]),
                     (x_pres, COL_PRES, [(soles(est), False, gris)] if est else [("por definir", False, gris)]),
                     (x_pct, COL_PCT, [(pct(real, est), True, B.P_INK)] if est else [("–", False, gris)])]

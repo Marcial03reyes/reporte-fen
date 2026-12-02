@@ -17,61 +17,77 @@
 # ============================================================
 
 🇵🇪 *REPORTE FENOMENOLÓGICO NACIONAL*
-📅 *01/12/2026*
-🕗 *Corte: 08:30 horas*
+📅 *02/12/2026*
+🕣 *Corte: 08:30 horas*
 
 🌧️ *1. REPORTE DE LLUVIAS*
 
 🌧️ *LLUVIAS EN DESARROLLO:*
-▪️ *PIURA:* Lluvias de ligera intensidad en Paimas, Sapillica, Chulucanas y Salitral.
-▪️ *CAJAMARCA:* Lluvias de moderada intensidad en Chota y Catache (Santa Cruz).
-▪️ *CUSCO:* Lluvias de fuerte intensidad en Pichari (La Convención).
-▪️ *LIMA:* Lima amaneció bajo llovizna intensa. El Senamhi reporta lloviznas dispersas, principalmente en Lima Sur y Centro y advierte que continuarán durante las próximas horas. En Villa El Salvador se registran calles aniegadas.
+▪️ *PIURA:* Lluvias ligeras en Ayabaca, Chalaco, Sapillica, Lancones y Chulucanas.
+▪️ *LA LIBERTAD:* Lluvias moderadas en Gran Chimú.
+▪️ *SAN MARTÍN:* Lluvias fuertes en Nueva Cajamarca (Rioja).
+▪️ *PASCO:* Lluvias fuertes en Puerto Bermúdez y ligeras en Oxapampa y Villa Rica.
+▪️ *LIMA:* Lluvias ligeras en Ancón y Puente Piedra.
 
-🌧️ *LLUVIAS DURANTE LA MADRUGADA:*
-▪️ *LIMA:* Lloviznas intensas con acumulación de agua en el paso a desnivel de la Av. Pachacútec (Villa María del Triunfo) y en la Av. Mateo Pumacahua, así como en distintos puntos de recurrencia de aniegos.
-▪️ *AREQUIPA:* Lluvias en el tramo Ocoña – La Planchada, que generaron deslizamientos en la Panamericana Sur.
-
-🌧️ *LLUVIAS DURANTE LA NOCHE:*
-▪️ *HUÁNUCO:* Lluvias intensas en Aucayacu (Leoncio Prado).
+🌧️ *LLUVIAS DURANTE LA NOCHE Y MADRUGADA:*
+▪️ *PIURA:* Noche de tormenta eléctrica en Sullana, con lluvias intensas entre las 23:00 y 00:00 h. Acumulados del Senamhi entre las 07:00 h del 01/12 y las 05:00 h del 02/12:
+   • Alamor (Lancones, Sullana): *73.6 mm*, con intensidad máxima de 40.0 mm/h a las 00:00 h.
+   • La Ardilla (Sullana): *71.2 mm*, con intensidad máxima de 36.0 mm/h a las 23:00 h.
+   • Bocatoma Chipillico: 45.0 mm.
+   • El Chira (Morropón): 37.9 mm.
+   • El Ciruelo: 29.2 mm.
+   • Sapillica: 28.1 mm.
+   • Lancones: 26.7 mm.
+   • Tambogrande: 22.7 mm.
+   • Paimas: 19.4 mm.
+   • Salitral: 18.3 mm.
+   • Chalaco: 17.0 mm.
+   En Alamor y La Ardilla, el 88 % de la lluvia cayó entre las 23:00 y 00:00 h.
+▪️ *PIURA (afectaciones):* En Sullana se reportan viviendas inundadas, el canal Vía al máximo de su caudal y aniegos en el cercado, Ignacio Merino y la Av. José Aguilar Santisteban. Un rayo interrumpió el servicio eléctrico en Salitral; vecinos de 26 de Octubre y Las Lomas también reportaron cortes de luz.
 
 🚧 *2. VÍAS INTERRUMPIDAS Y RESTRINGIDAS*
 
-📍 *LIMA*
-▪️ Tránsito vehicular cerrado en el paso a desnivel de la Av. Pachacútec (Villa María del Triunfo) por aniego.
+📍 *PIURA*
+▪️ Tránsito restringido en la PE-1NR (Chulucanas, Morropón) por activación de la quebrada Sol Sol, entre los km 27+640 y 28+290.
+▪️ Tránsito restringido en la PE-1NR (Chulucanas, Morropón) por desborde de la quebrada Paccha, entre los km 23+450 y 23+550.
+
+📍 *CAJAMARCA*
+▪️ Tránsito *interrumpido* en la PE-08 por deslizamientos provocados por lluvias intensas en el km 85+900 (Chilete, Contumazá) y en el km 99+800 (San Bernardino, San Pablo), según informa la concesionaria de la vía.
+
+📍 *UCAYALI*
+▪️ Tránsito restringido en la PE-5N, Carretera Longitudinal de la Selva Norte (Padre Abad), por deslizamiento de lodo y piedras entre los km 441+120 y 441+350.
+
+📍 *PASCO*
+▪️ Tránsito restringido entre los km 125+080 y 125+160 (Pozuzo, Oxapampa) por erosión de la plataforma y socavación del talud inferior a causa de las lluvias.
 
 📍 *AREQUIPA*
-▪️ Tránsito restringido en ambos sentidos en la Panamericana Sur, tramo Ocoña – La Planchada, por deslizamientos. Provías realiza limpieza y retiro de material del km 782 al km 770, en dirección a La Planchada.
+▪️ Tránsito restringido en ambos sentidos en la Panamericana Sur, tramo Ocoña – La Planchada, por deslizamientos.
 
 🌊 *3. RÍOS Y QUEBRADAS - MONITOREO HIDROLÓGICO*
 
-📍 *PIURA*
-▪️ Río Chira - Estación Pte. Simón Rodríguez (07:00 h): Caudal de 1,313.71 m³/s.
+Sin reporte actualizado del Senamhi al corte.
 
 🔄 *4. AGENCIAS*
 
-▪️ Por validar con reportes internos y rondas de seguridad.
+▪️ Sin afectaciones al momento del corte.
 
-🌊 *5. OLEAJES ANÓMALOS*
+🌊 *5. OLEAJES ANÓMALOS Y PUERTOS*
 
 ▪️ Aviso Especial de Oleaje N.° 52-26 vigente hasta el viernes 04/12.
-▪️ *Litoral norte:* Oleaje de moderada intensidad desde la mañana del 01/12, disminuyendo a ligero desde la mañana del 03/12.
-▪️ *Litoral centro (sur de Salaverry – San Juan de Marcona):* Oleaje moderado desde la madrugada del 01/12, con episodios de *fuerte intensidad* en Lima y Callao entre la tarde del 01/12 y la madrugada del 02/12. Disminuiría a ligero desde la madrugada del 03/12.
-▪️ *Litoral sur:* Incremento a moderado desde la mañana del 02/12, disminuyendo a ligero desde la mañana del 03/12.
-▪️ El nivel medio del mar registra anomalías de hasta 70 cm en el litoral norte y de unos 50 cm en la costa central por El Niño, lo que intensifica los efectos del oleaje, sobre todo durante la pleamar.
+▪️ *Litoral centro:* Tras los episodios de fuerte intensidad de la noche, el oleaje disminuiría progresivamente a ligero desde la madrugada del 03/12.
+▪️ *Litoral sur:* Incremento a moderado desde esta mañana, disminuyendo a ligero desde la mañana del 03/12.
+▪️ *Puertos (DICAPI, 07:50 h):* 29 puertos cerrados en el litoral: 17 en el norte (capitanías de Talara y Paita) y 12 en el centro (capitanías de Chancay y Callao). Ningún puerto cerrado en el sur.
 
 🌦️ *6. PRONÓSTICO DE HOY*
 
-▪️ *COSTA:* Se mantienen las lluvias de moderada a extrema intensidad hasta el miércoles 02/12, con mayor incidencia en *Tumbes* y la costa interior de *Piura*. En Lima, las lloviznas continuarían durante las próximas horas, principalmente en Lima Sur y Centro.
+▪️ *COSTA:* Hoy culmina el aviso de lluvias de moderada a extrema intensidad, con mayor incidencia en el interior de *Tumbes* y la costa interior de *Piura*. El Senamhi emitió una nueva alerta roja para Piura y Tumbes, con acumulados de hasta 80 mm/día en la costa norte, descargas eléctricas y ráfagas de viento cercanas a 45 km/h. No se descartan lloviznas dispersas en distritos cercanos al litoral de la costa centro y sur.
 
-▪️ *SIERRA:* El aviso del Senamhi abarca 21 departamentos de la costa y la sierra, con posibilidad de granizadas y nevadas. El INDECI advierte que 686 distritos de la costa norte y la sierra podrían verse afectados por huaicos, deslizamientos y otros movimientos en masa entre el 30/11 y el 02/12.
+▪️ *SIERRA:* Acumulados de 5 a 55 mm/día en la sierra norte y de 5 a 25 mm/día en la sierra centro, con descargas eléctricas y ráfagas de viento. Granizo por encima de los 2800 m s. n. m. en la sierra centro y sur, y posibles nevadas en zonas altas.
 
-⚠️ *NOTA:* No se descartan lluvias localmente intensas, inundaciones, aniegos, activación de quebradas y afectaciones en vías de comunicación, especialmente en Tumbes y Piura. El río Chira se mantiene en umbral rojo.
+▪️ *SELVA:* Lluvias de ligera a fuerte intensidad, con acumulados de 20 a 60 mm/día en la selva centro y sur.
 
-*Departamentos bajo aviso de lluvias (aviso SENAMHI 490, hoy 01/12):*
+*Departamentos bajo aviso de lluvias (alerta roja del Senamhi, hoy 02/12):*
 - *Nivel rojo:* Tumbes y Piura.
-- *Nivel naranja:* Áncash, Cajamarca, Cusco, Huancavelica, Huánuco, Junín, La Libertad, Lambayeque, Lima, Pasco y Puno.
-- *Nivel amarillo:* Amazonas, Apurímac, Ayacucho, Madre de Dios, San Martín y Ucayali.
 
 📢 *Se mantiene el monitoreo permanente.*
 
@@ -82,9 +98,9 @@
 #     Si no llegó, deja esta parte vacía.
 # ============================================================
 
-*🏢 IMPACTO FEN – INFRAESTRUCTURA AGENCIAS EDIFICIOS PACIFICO*
-📅*Fecha: 01/12/2026*
-🕕*Corte: 08:40 horas*
+🏢 IMPACTO FEN – INFRAESTRUCTURA AGENCIAS EDIFICIOS PACIFICO
+📅Fecha: 02/12/2026
+🕕Corte: 10:24 horas
 
 Resumen: Provincia y Lima Sin afectaciones reportadas
 
@@ -98,15 +114,9 @@ Saludos,
 #   Una por línea:  sección | Lugar: texto      (sección = lluvias, vías, ríos, huaicos, calor, oleaje o pronóstico)
 #   Va al final de su sección; si no entra todo, es lo primero que se quita.
 [COMPLEMENTO]
-huaicos | Arequipa: Huaico a las 4:00 a. m. de hoy en Chaparra (Caravelí), con daños a la vía; tránsito interrumpido en el km 3 de la carretera de penetración a Chaparra (COEN).
-ríos | Tumbes: Activación de la quebrada Mal Paso, en Zorritos; interrumpió el tránsito en la Panamericana Norte (estado por verificar).
-pronóstico | Selva: Lluvias de ligera a fuerte intensidad, con descargas eléctricas, hasta el miércoles 02/12.
-calor | Costa y sierra: El Senamhi prevé que el calor diurno continúe del jueves 03/12 al domingo 06/12.
-pronóstico | ENFEN: Mantiene la alerta de El Niño costero; su magnitud extraordinaria podría persistir hasta febrero de 2027.
-ríos | San Martín: Desborde del río Shilcayo el 29 y 30/11, con calles anegadas y colegios inundados en Tarapoto.
 
 [CONFIRMACIONES]
-NUMERO: 018
+NUMERO: 019
 Persona 1: Paola
 Persona 2: Elizabeth
 
@@ -116,10 +126,6 @@ Persona 2: Elizabeth
 #   Chiclayo: 1 colaborador con dengue, en vigilancia médica.
 #   Nota: se mantiene la misma situación de colaboradores.   (sale entre paréntesis junto al total)
 [COLABORADORES AFECTADOS]
-Nota: Se mantiene la misma situación de colaboradores.
-Piura: 17 viviendas de colaboradores inundadas.
-Chiclayo: 1 colaborador con dengue; bajo control y sin hospitalización.
-Lima: 1 colaborador con dengue; bajo control y sin hospitalización.
 
 # Sedes: si pegaste el mensaje de agencias, se completa solo. Escribe aquí solo si hay una afectación.
 # Colaboradores: si llenaste [COLABORADORES AFECTADOS], se completa solo.

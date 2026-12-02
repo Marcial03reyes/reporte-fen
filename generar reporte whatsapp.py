@@ -133,7 +133,7 @@ def separar_complemento(ruta):
                     print(f"  [!] [COMPLEMENTO]: no reconocí la sección en «{t[:60]}»")
             continue
         resto.append(ln)
-    if not compl:
+    if len(resto) == len(lineas):                   # el txt no tiene [COMPLEMENTO]
         return ruta, []
     tmp = os.path.join(CARPETA, ".mensaje_sin_complemento.txt")
     with open(tmp, "w", encoding="utf-8") as f:

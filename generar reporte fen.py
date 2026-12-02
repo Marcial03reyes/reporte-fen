@@ -341,6 +341,9 @@ def _limpiar(linea):
 def _etiqueta_bonita(linea):
     """'SIERRA: Se prevén...' -> 'Sierra: ...';  'LIMA METROPOLITANA: ...' -> 'Lima Metropolitana: ...'"""
     etq, sep, resto = linea.partition(":")
+    m_q = re.fullmatch(r"([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]+?)(\s*\([^)]*\))", etq.strip()) if sep else None
+    if m_q and len(etq) <= 50:                      # "PIURA (afectaciones)" -> "Piura (afectaciones)"
+        return _etiqueta_bonita(m_q.group(1) + ": x")[:-1].rstrip(": ") + m_q.group(2) + ": " + resto.strip()
     if sep and etq.isupper() and len(etq) <= 40:
         menores = {"y", "e", "de", "del", "la", "las", "los", "el", "en", "a"}
         palabras = etq.strip().lower().split()
@@ -404,6 +407,9 @@ def _leer_whatsapp(lineas, d):
             continue
         linea = _limpiar(raw)
         if not linea:
+            continue
+        # "Sin reporte actualizado del Senamhi al corte." = la sección queda sin reportes (no es un título)
+        if actual and re.match(r"sin reportes?\b.{0,60}(al corte|actualizad)", linea.strip().lower()):
             continue
         # Títulos numerados: "1. REPORTE DE LLUVIAS" -> "REPORTE DE LLUVIAS"
         if not _es_vineta(raw):
@@ -509,8 +515,25 @@ def _leer_whatsapp(lineas, d):
                         d["aviso_dptos"][dep] = nv
             continue
         if actual and actual != "ignorar":
-            if re.fullmatch(r"(s/?n|n/?a|sin novedad(es)?|ninguno|ninguna|sin reportes?|-+)\.?", low.strip()):
+            if re.fullmatch(r"(s/?n|n/?a|sin novedad(es)?|ninguno|ninguna|sin reportes?|-+)\.?", low.strip()) or \
+                    re.match(r"sin reportes?\b.{0,60}(al corte|actualizad)", low.strip()):
                 continue                                  # "s/n" = sin novedades: la sección queda en "Sin reportes."
+            # Sub-viñetas con sangría ("   • Alamor (Lancones, Sullana): 73.6 mm, …") y notas sangradas:
+            # se suman al punto anterior, de forma compacta ("Alamor 73.6 mm, La Ardilla 71.2 mm, …")
+            if raw[:1] in (" ", "\t") and isinstance(d.get(actual), list) and d[actual]:
+                m_mm = re.match(r"^(.+?)(?:\s*\([^)]*\))?\s*:\s*([\d.,]+\s*mm)\b", linea)
+                previo = d[actual][-1].rstrip()
+                if m_mm:
+                    pieza = f"{m_mm.group(1).strip()} {m_mm.group(2)}"
+                    ya = previo.rsplit(":", 1)[-1].count(" mm")
+                    if ya >= 5:                     # basta con los 5 mayores acumulados
+                        if not previo.endswith("…"):
+                            d[actual][-1] = previo + "…"
+                        continue
+                    d[actual][-1] = previo + (" " if previo.endswith(":") else ", ") + pieza
+                else:
+                    d[actual][-1] = previo.rstrip(",…") + ("." if not previo.endswith((".", ":")) else "") + " " + linea
+                continue
             if lugar_actual and not re.match(r"^[^:]{2,40}:\s", linea):
                 linea = f"{lugar_actual}: {linea}"
             d[actual].append(_etiqueta_bonita(linea))
@@ -527,7 +550,13 @@ def _fusionar(textos):
     -> 'Tránsito interrumpido ... TU-105 en los sectores Cañaveral (km 59 al 60), Corralitos (...) y Panales (...).'
     Devuelve None si no tienen un comienzo común claro (no se fuerza la unión)."""
     pref = os.path.commonprefix(textos)
-    corte = pref.rfind(",")
+    if pref.count("(") > pref.count(")"):            # no cortar dentro de un paréntesis "(Chulucanas, Morropón)"
+        pref = pref[:pref.rfind("(")]
+    corte, prof = -1, 0                              # última coma que no esté dentro de un paréntesis
+    for i_, ch in enumerate(pref):
+        prof += (ch == "(") - (ch == ")")
+        if ch == "," and prof == 0:
+            corte = i_
     if corte < 20:
         # Mismo comienzo de al menos 2 palabras: "Activación de las quebradas X…" + "Activación de la quebrada Y…"
         # -> "Activación de las quebradas X…; y de la quebrada Y…"
@@ -2139,6 +2168,21 @@ def construir(d, salida_pptx, borrador=False):
             break
     (m, secs, bloques, ESP, _) = mejor
     (cabe, *_), LW, RW, fs, fs2 = m
+    # Recuperar lo recortado: al quitar líneas el reparto de columnas cambia y a veces sobra espacio.
+    # Se devuelve la última línea quitada (la más importante) y se prueba; si no entra, queda fuera y se deja de probar.
+    if d.get("_probando"):
+        k_, it_ = d.pop("_probando")
+        if cabe:
+            print(f"  Recuperé en «{k_}» (sí entra): {it_[:70]}…")
+        else:
+            d[k_].remove(it_)
+            d["_reintento_hecho"] = True
+            return construir(d, salida_pptx, borrador)
+    if cabe and d.get("_quitados") and not d.get("_reintento_hecho"):
+        k_, i_, it_ = d["_quitados"].pop()
+        d[k_].insert(min(i_, len(d[k_])), it_)
+        d["_probando"] = (k_, it_)
+        return construir(d, salida_pptx, borrador)
     if not cabe and d.get("opcionales"):
         # Primero se quita lo complementario (no viene del mensaje principal), empezando por lo último
         quitado = d["opcionales"].pop()
@@ -2164,6 +2208,7 @@ def construir(d, salida_pptx, borrador=False):
         sobra = next((i for pre in ("Otros avisos", "Lluvias:") for i, x in enumerate(p1) if x.startswith(pre)), None)
         if sobra is not None and len(p1) > 1 and permitido("p1"):
             quitado = p1.pop(sobra)
+            d.setdefault("_quitados", []).append(("p1", sobra, quitado))
             print(f"  Aviso: no entraba todo en la diapositiva; se omitió de «p1»: {quitado[:70]}…")
             return construir(d, salida_pptx, borrador)
         largas = [k for k in ("lluvias", "vias", "rios", "huaicos") if len(d.get(k) or []) > 1 and permitido(k)] \
@@ -2175,6 +2220,7 @@ def construir(d, salida_pptx, borrador=False):
             i_q = next((i for i in range(len(d[k]) - 1, -1, -1)
                         if not re.match(r"(Costa|Sierra|Selva|Quebradas)\b", d[k][i])), -1) if k == "p1" else -1
             quitado = d[k].pop(i_q)
+            d.setdefault("_quitados", []).append((k, i_q if i_q >= 0 else len(d[k]), quitado))
             print(f"  Aviso: no entraba todo en la diapositiva; se omitió de «{k}»: {quitado[:70]}…")
             return construir(d, salida_pptx, borrador)
     RX = LX + LW + GAP

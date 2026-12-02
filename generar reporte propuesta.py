@@ -24,7 +24,7 @@ import re
 import sys
 import warnings
 
-VERSION_PROP = "2026-12-01 (Autos, íconos por línea, fuente WhatsApp y llave de OneDrive)"
+VERSION_PROP = "2026-12-02 (leyenda de montos en la tarjeta de siniestros)"
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(CARPETA, "reporte_generado_propuesta")
 TC_DEF = 3.55
@@ -331,7 +331,26 @@ def alto_tarjeta(sn):
     n, m = len(sn["lineas"]), len(medidas(sn))
     por_linea = (0.27 + 0.31 * m + 0.07) if n <= 2 else (0.26 + 0.19 * m + 0.05)
     extra = 0.2 if any(l_.get("incluye") for l_ in sn["lineas"]) else 0.0
-    return 0.38 + 0.12 + 0.06 + n * por_linea + extra
+    return 0.38 + 0.12 + 0.06 + n * por_linea + extra + ALTO_LEYENDA
+
+
+ALTO_LEYENDA = 0.56     # leyenda al pie de la tarjeta: qué es cada monto
+
+
+def dibujar_leyenda(slide, x0, y, ancho):
+    """Cómo leer cada barra: real (del Excel) de estimado (digitado) · % de avance."""
+    B = base
+    gris = B.P_GREY
+    ln_ = B.caja(slide, x0, y, ancho, 0.012, B.P_LINE, None, nombre="Leyenda siniestros separador")
+    filas = [
+        [("Cómo leer: ", True, B.P_INK), ("S/ real ", True, gris), ("de ", False, gris), ("S/ estimado", False, gris),
+         (" · % de avance", True, gris)],
+        [("■ ", True, B.RGBColor(*C_BRUTO)), ("Bruto: ", True, B.P_INK), ("monto directo ", True, gris),
+         ("de ", False, gris), ("monto bruto estimado", False, gris)],
+        [("■ ", True, B.RGBColor(*C_NETO)), ("Neto de reaseguro: ", True, B.P_INK), ("monto retenido ", True, gris),
+         ("de ", False, gris), ("monto neto de reaseguro estimado", False, gris)],
+    ]
+    B.texto(slide, x0, y + 0.05, ancho, ALTO_LEYENDA - 0.08, filas, 7, nombre="Leyenda siniestros")
 
 
 def _barra(slide, x, y, w, h, real, est, color, nombre):
@@ -370,7 +389,8 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
     x0, ancho = x + 0.3, w - 0.6
     ms = medidas(sn)
     compacta = len(sn["lineas"]) > 2           # 3 o 4 líneas: etiqueta, barra y monto en un solo renglón
-    alto_linea = (h - head - 0.18) / len(sn["lineas"])     # (con "incluye" la única fila usa todo el alto)
+    alto_linea = (h - head - 0.18 - ALTO_LEYENDA) / len(sn["lineas"])   # (con "incluye" la única fila usa todo el alto)
+    dibujar_leyenda(slide, x0, y + h - ALTO_LEYENDA - 0.06, ancho)
     yy = y + head + 0.1
     lado = 0.22 if compacta else 0.26               # ícono de la línea; todo lo demás se alinea a su derecha
     xi, ai = x0 + lado + 0.08, ancho - lado - 0.08

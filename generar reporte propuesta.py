@@ -308,22 +308,24 @@ def _unir(xs):
 
 
 def total_de(sn):
-    """OPCIÓN 1: una fila TOTAL con la suma de las líneas que tienen estimado; las líneas aún sin estimado
-    (p. ej. Autos) van aparte debajo, para no inflar el % de avance."""
+    """OPCIÓN 1: solo la fila TOTAL, con la suma de las líneas que tienen estimado.
+    Las líneas aún sin estimado (p. ej. Autos) no entran, para no inflar el % de avance."""
     con = [l_ for l_ in sn["lineas"] if l_["neto_est"] or l_["bruto_est"]]
-    sin = [l_ for l_ in sn["lineas"] if not (l_["neto_est"] or l_["bruto_est"])]
-    filas = []
-    if con:
-        filas.append({"nombre": "TOTAL", "detalle": " + ".join(l_["nombre"].capitalize() for l_ in con),
-                      "cant": sum(l_["cant"] for l_ in con),
-                      **{k: sum(l_[k] for l_ in con) for k in ("bruto", "bruto_est", "neto", "neto_est")}})
-    return filas + sin
+    if not con:
+        return []
+    excel = {nom: ex for nom, _, _, ex in LINEAS}
+    incluye = [f"{l_['nombre'].capitalize()} ({_unir([e.capitalize() for e in excel.get(l_['nombre'], [])][:3])})"
+               if excel.get(l_["nombre"]) else l_["nombre"].capitalize() for l_ in con]
+    return [{"nombre": "TOTAL", "incluye": "Incluye " + _unir(incluye) + ".",
+             "cant": sum(l_["cant"] for l_ in con),
+             **{k: sum(l_[k] for l_ in con) for k in ("bruto", "bruto_est", "neto", "neto_est")}}]
 
 
 def alto_tarjeta(sn):
     n, m = len(sn["lineas"]), len(medidas(sn))
-    por_linea = (0.21 + 0.31 * m + 0.07) if n <= 2 else (0.2 + 0.19 * m + 0.05)
-    return 0.38 + 0.12 + 0.06 + n * por_linea
+    por_linea = (0.27 + 0.31 * m + 0.07) if n <= 2 else (0.26 + 0.19 * m + 0.05)
+    extra = 0.2 if any(l_.get("incluye") for l_ in sn["lineas"]) else 0.0
+    return 0.38 + 0.12 + 0.06 + n * por_linea + extra
 
 
 def _barra(slide, x, y, w, h, real, est, color, nombre):
@@ -362,35 +364,39 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
     x0, ancho = x + 0.3, w - 0.6
     ms = medidas(sn)
     compacta = len(sn["lineas"]) > 2           # 3 o 4 líneas: etiqueta, barra y monto en un solo renglón
-    alto_linea = (h - head - 0.18) / len(sn["lineas"])
+    alto_linea = (h - head - 0.18) / len(sn["lineas"])     # (con "incluye" la única fila usa todo el alto)
     yy = y + head + 0.1
+    lado = 0.22 if compacta else 0.26               # ícono de la línea; todo lo demás se alinea a su derecha
+    xi, ai = x0 + lado + 0.08, ancho - lado - 0.08
     for ln in sn["lineas"]:
-        lado = 0.2 if compacta else 0.24
-        B.icono(slide, icono_linea(ln["nombre"]), x0, yy - (0.0 if compacta else 0.02), lado)
-        B.texto(slide, x0 + lado + 0.06, yy, ancho - lado - 0.06, 0.2,
+        # renglón del nombre: ícono y texto con el mismo alto y centrados (quedan alineados)
+        B.icono(slide, icono_linea(ln["nombre"]), x0, yy, lado)
+        B.texto(slide, xi, yy, ai, lado,
                 [[(ln["nombre"].upper(), "xb", B.P_INK),
                   (f"  {ln['cant']} siniestros" + (f" · {ln['detalle']}" if ln.get("detalle") else ""), False, B.P_GREY)]],
-                8.5 if compacta else 9, nombre="Fila " + ln["nombre"])
-        sy = yy + (0.2 if compacta else 0.22)
+                8.5 if compacta else 9, anchor=B.MSO_ANCHOR.MIDDLE, nombre="Fila " + ln["nombre"])
+        sy = yy + lado + 0.04
+        if ln.get("incluye"):                      # opción 1: qué categorías suma el total
+            B.texto(slide, xi, sy - 0.02, ai, 0.18, [[(ln["incluye"], False, B.P_GREY)]], 7.5, nombre="Total incluye")
+            sy += 0.2
         for etiqueta, clave, clave_est, color in ms:
             nom = f"{etiqueta} {ln['nombre']}"
             if compacta:
                 corta = "Neto de reaseguro" if clave == "neto" else "Bruto"
-                B.texto(slide, x0, sy, 1.15, 0.18, [[("■ ", True, B.RGBColor(*color)), (corta, False, B.P_GREY)]], 7.5,
+                B.texto(slide, xi, sy, 1.15, 0.18, [[("■ ", True, B.RGBColor(*color)), (corta, False, B.P_GREY)]], 7.5,
                         anchor=B.MSO_ANCHOR.MIDDLE)
-                ab = ancho - 1.2 - 1.75
-                _barra(slide, x0 + 1.2, sy + 0.045, ab, 0.09, ln[clave], ln[clave_est], color, nom)
-                B.texto(slide, x0 + ancho - 1.7, sy, 1.7, 0.18, [_valor(ln, clave, clave_est)], 7.5,
+                ab = ai - 1.2 - 1.75
+                _barra(slide, xi + 1.2, sy + 0.045, ab, 0.09, ln[clave], ln[clave_est], color, nom)
+                B.texto(slide, xi + ai - 1.7, sy, 1.7, 0.18, [_valor(ln, clave, clave_est)], 7.5,
                         align=B.PP_ALIGN.RIGHT, anchor=B.MSO_ANCHOR.MIDDLE)
                 sy += 0.19
             else:
-                B.texto(slide, x0, sy, ancho * 0.5, 0.17, [[(etiqueta, False, B.P_GREY)]], 8)
-                B.texto(slide, x0 + ancho * 0.4, sy, ancho * 0.6, 0.17, [_valor(ln, clave, clave_est)], 8,
+                B.texto(slide, xi, sy, ai * 0.5, 0.17, [[(etiqueta, False, B.P_GREY)]], 8)
+                B.texto(slide, xi + ai * 0.4, sy, ai * 0.6, 0.17, [_valor(ln, clave, clave_est)], 8,
                         align=B.PP_ALIGN.RIGHT)
-                _barra(slide, x0, sy + 0.18, ancho, 0.1, ln[clave], ln[clave_est], color, nom)
+                _barra(slide, xi, sy + 0.18, ai, 0.1, ln[clave], ln[clave_est], color, nom)
                 sy += 0.31
         yy += alto_linea
-
 
 # ---------------------------------------------------------------- arranque
 def main():

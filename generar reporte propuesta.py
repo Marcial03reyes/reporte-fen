@@ -47,9 +47,9 @@ TC_DEF = 3.55
 LINEAS = [
     #  NOMBRE          NETO           BRUTO          LÍNEAS DEL EXCEL
     # ("VIDA",                  0,             0,  ["vida"]),
-    ("AUTOS",           5_900_000,    24_500_000,  ["autos", "auto", "vehiculos"]),
-    ("PROPIEDAD",      11_900_000,   202_500_000,  ["vivienda", "negocios"]),
-    ("EMPRESAS",       23_600_000,   440_100_000,  ["comerciales"]),
+    ("AUTOS",           5_000_000,    24_500_000,  ["autos", "auto", "vehiculos"]),
+    ("PROPIEDAD",       2_500_000,   202_500_000,  ["vivienda", "negocios"]),
+    ("EMPRESAS",       11_900_000,   440_100_000,  ["comerciales"]),
 ]
 
 # 1b) NOTA DE UNA LÍNEA: sale con * junto al nombre y la nota al pie de la tarjeta (borra la fila para quitarla)
@@ -68,7 +68,7 @@ TIPO_CAMBIO = 3.50
 #    Cuando decidan, deja solo la elegida, por ejemplo  OPCIONES = ["2"]  (y entonces sale sin el sufijo).
 #    Si se quedan con la 2, también puedes borrar en el código el bloque marcado
 #    >>> OPCIÓN 1 ... <<< FIN OPCIÓN 1.
-OPCIONES = ["1", "2"]
+OPCIONES = ["2"]
 
 # 4) DE DÓNDE SALE EL CLIMA
 #    "whatsapp"     = del mensaje de WhatsApp (mensaje_whatsapp.txt), como "generar reporte whatsapp.py".

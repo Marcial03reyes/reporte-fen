@@ -126,6 +126,10 @@ Persona 2: Elizabeth
 #   Chiclayo: 1 colaborador con dengue, en vigilancia médica.
 #   Nota: se mantiene la misma situación de colaboradores.   (sale entre paréntesis junto al total)
 [COLABORADORES AFECTADOS]
+Nota: Se mantiene la misma situación de colaboradores.
+Piura: 17 viviendas de colaboradores inundadas.
+Chiclayo: 1 colaborador con dengue; bajo control y sin hospitalización.
+Lima: 1 colaborador con dengue; bajo control y sin hospitalización.
 
 # Sedes: si pegaste el mensaje de agencias, se completa solo. Escribe aquí solo si hay una afectación.
 # Colaboradores: si llenaste [COLABORADORES AFECTADOS], se completa solo.

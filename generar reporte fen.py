@@ -2105,6 +2105,8 @@ def construir(d, salida_pptx, borrador=False):
         return (alto_radar(rz, rz_estilo, RW - 0.44) + 0.10) if (rz and rz_estilo != "mapa") else 0.0
 
     def esp_der(bl):     # puntos entre viñetas de la derecha: aire si hay poco texto, juntas si hay mucho
+        if any(t == "-" for t, *_ in bl):     # pronóstico sin subtítulo (propuesta): espacio justo para que entre todo
+            return 6 if sum(len(it) for *_, it in bl) <= 5 else 4
         return 9 if sum(len(it) for *_, it in bl) <= 5 else 4
     ESP_IZQ = 2          # puntos entre viñetas del estatus (poco: así la letra puede ser más grande)
 
@@ -2178,10 +2180,9 @@ def construir(d, salida_pptx, borrador=False):
         if cabe:
             print(f"  Recuperé en «{k_}» (sí entra): {it_[:70]}…")
         else:
-            d[k_].remove(it_)
-            d["_reintento_hecho"] = True
+            d[k_].remove(it_)                   # no entra: queda fuera y se prueba la siguiente recortada
             return construir(d, salida_pptx, borrador)
-    if cabe and d.get("_quitados") and not d.get("_reintento_hecho"):
+    if cabe and d.get("_quitados"):
         k_, i_, it_ = d["_quitados"].pop()
         d[k_].insert(min(i_, len(d[k_])), it_)
         d["_probando"] = (k_, it_)

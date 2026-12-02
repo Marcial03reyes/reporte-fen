@@ -357,7 +357,7 @@ def alto_tarjeta(sn):
     por_linea = lado + 0.04 + FILA_MEDIDA * m + 0.04
     extra = 0.2 if any(l_.get("incluye") for l_ in sn["lineas"]) else 0.0
     _, pies = marcas_notas(sn)
-    return 0.38 + 0.1 + 0.3 + n * por_linea + extra + 0.17 * len(pies) + 0.1
+    return 0.38 + 0.1 + 0.3 + n * por_linea + extra + (0.17 * len(pies) + 0.12 if pies else 0) + 0.1   # aire antes de la nota *
 
 
 def _barra(slide, x, y, w, h, real, est, color, nombre):

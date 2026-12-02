@@ -24,7 +24,7 @@ import re
 import sys
 import warnings
 
-VERSION_PROP = "2026-12-02c (Impacto de siniestros: monto real vs. presupuestado; solo contraesperado bruto PACÍFICO)"
+VERSION_PROP = "2026-12-02c (Impacto de siniestros: monto real vs. presupuestado; solo barra bruta, título BRUTOS)"
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(CARPETA, "reporte_generado_propuesta")
 TC_DEF = 3.55
@@ -377,10 +377,15 @@ COL_REAL, COL_PRES, COL_PCT = 0.62, 0.74, 0.46
 FILA_MEDIDA = 0.27
 
 
+def fila_medida():
+    """Alto de cada barra: con nombre encima (si hay dos barras) o solo la barra."""
+    return FILA_MEDIDA if MOSTRAR_DESEMBOLSO else 0.2
+
+
 def alto_tarjeta(sn):
     n, m = len(sn["lineas"]), len(medidas(sn))
     lado = 0.22 if n > 2 else 0.26
-    por_linea = lado + 0.04 + FILA_MEDIDA * m + 0.04
+    por_linea = lado + 0.04 + fila_medida() * m + 0.04
     extra = 0.2 if any(l_.get("incluye") for l_ in sn["lineas"]) else 0.0
     _, pies = marcas_notas(sn)
     return 0.38 + 0.1 + 0.3 + n * por_linea + extra + (0.17 * len(pies) + 0.12 if pies else 0) + 0.1   # aire antes de la nota *
@@ -414,7 +419,8 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
     hb = B.caja(slide, x, y, w, head, B.P_TINT, None, B.MSO_SHAPE.ROUND_2_SAME_RECTANGLE, "Tarjeta siniestros encabezado")
     hb.adjustments[0] = 0.32
     hb.adjustments[1] = 0.0
-    B.texto(slide, x + 0.3, y, w * 0.75, head, "SINIESTROS TOTALES" if sn.get("por_linea") else "IMPACTO DE SINIESTROS",
+    B.texto(slide, x + 0.3, y, w * 0.75, head, "SINIESTROS TOTALES" if sn.get("por_linea") else
+            "IMPACTO DE SINIESTROS" if MOSTRAR_DESEMBOLSO else "IMPACTO DE SINIESTROS BRUTOS",
             12, B.P_BLUE_DK, "xb", anchor=B.MSO_ANCHOR.MIDDLE)
     B.texto(slide, x + w * 0.55, y, w * 0.45 - 0.25, head, f"En soles · TC {sn['tc']:.2f}", 8,
             B.P_GREY, align=B.PP_ALIGN.RIGHT, anchor=B.MSO_ANCHOR.MIDDLE)
@@ -471,9 +477,12 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
             nom = f"{etiqueta} {ln['nombre']}"
             real, est = ln[clave], ln[clave_est]
             # etiqueta con su color y, debajo, la barra (riel = presupuestado; pintado = real)
-            B.texto(slide, xi, sy - 0.01, w_lab + 0.1, 0.15, [[(etiqueta, False, B.P_INK)]], 7,
-                    anchor=B.MSO_ANCHOR.MIDDLE, nombre="Etiqueta " + nom)
-            y_barra = sy + 0.16
+            if MOSTRAR_DESEMBOLSO:                 # dos barras: cada una con su nombre encima
+                B.texto(slide, xi, sy - 0.01, w_lab + 0.1, 0.15, [[(etiqueta, False, B.P_INK)]], 7,
+                        anchor=B.MSO_ANCHOR.MIDDLE, nombre="Etiqueta " + nom)
+                y_barra = sy + 0.16
+            else:                                  # una sola barra (bruto): sin texto, el título ya dice "BRUTOS"
+                y_barra = sy + 0.06
             _barra(slide, xi, y_barra, w_lab, 0.065, real, est, color, nom)
             fila = [(x_real, COL_REAL, [(soles(real), True, B.P_INK)]),
                     (x_pres, COL_PRES, [(soles(est), False, gris)] if est else [("por definir", False, gris)]),
@@ -482,7 +491,7 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
                 # los montos van a la altura de la barra (centrados con ella), no de la etiqueta
                 B.texto(slide, xc - 0.04, y_barra + 0.0325 - 0.08, wc + 0.08, 0.16, [partes], 8,
                         align=B.PP_ALIGN.CENTER, anchor=B.MSO_ANCHOR.MIDDLE)
-            sy += FILA_MEDIDA
+            sy += fila_medida()
         yy = sy + 0.04
     if pies:                                        # notas al pie (p. ej. * Autos sin reaseguro)
         B.texto(slide, x0, y + h - 0.12 - 0.17 * len(pies), ancho, 0.17 * len(pies),

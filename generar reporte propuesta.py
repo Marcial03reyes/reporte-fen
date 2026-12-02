@@ -1,22 +1,22 @@
 """
 Reporte FEN · PROPUESTA con siniestros por línea (real vs. estimado)
 ====================================================================
-Mismo reporte que "generar reporte observatorio.py" (clima desde el Observatorio, Pacífico desde el txt)
-más una tarjeta "SINIESTROS POR LÍNEA". Para cada línea de seguro hay dos barras, en soles:
+El reporte de siempre (clima del Observatorio o, como respaldo, del mensaje de WhatsApp; Pacífico desde el txt)
+más una tarjeta de SINIESTROS. Para cada línea de seguro (Vida, Autos, Propiedad, Empresas) hay dos barras,
+en soles:
 
-  • IMPACTO NETO DE REASEGURO: lo real (monto RETENIDO del Excel) vs. lo estimado (se digita abajo).
   • IMPACTO BRUTO:             lo real (monto DIRECTO del Excel)  vs. lo estimado (se digita abajo).
+  • IMPACTO NETO DE REASEGURO: lo real (monto RETENIDO del Excel) vs. lo estimado (se digita abajo).
 
 La barra gris completa es el estimado y la parte pintada es cuánto va avanzado lo real.
 
   • Excel: siniestros.xlsx o data.xlsx en esta carpeta (columnas Linea, MontoDirectoUSD, MontoRetencionUSD).
-  • Los ESTIMADOS, el TIPO DE CAMBIO y las OPCIONES se llenan a mano más abajo, en el bloque
-    "LLENAR A MANO" (no salen de ninguna fuente).
+  • Todo lo que se decide a mano (estimados, tipo de cambio, opciones, de dónde sale el clima y si se sube
+    a OneDrive) está más abajo, en el bloque "LLENAR A MANO".
 
-NO envía nada a OneDrive ni por correo: el PPT y el PNG quedan en la carpeta "reporte_generado_propuesta".
-
-Uso:  python "generar reporte propuesta.py"          (usa mensaje_observatorio.txt; genera la opción 1 y la 2)
-Necesita en la misma carpeta: "generar reporte observatorio.py" y "generar reporte fen.py".
+Uso:  python "generar reporte propuesta.py"
+Necesita en la misma carpeta: "generar reporte fen.py" y, según FUENTE_CLIMA,
+"generar reporte whatsapp.py" (mensaje_whatsapp.txt) o "generar reporte observatorio.py" (mensaje_observatorio.txt).
 """
 import importlib.util
 import os
@@ -24,7 +24,7 @@ import re
 import sys
 import warnings
 
-VERSION_PROP = "2026-11-26 (opción 1 = total; bruto arriba, neto abajo)"
+VERSION_PROP = "2026-12-01 (Autos, íconos por línea, fuente WhatsApp y llave de OneDrive)"
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(CARPETA, "reporte_generado_propuesta")
 TC_DEF = 3.55
@@ -39,14 +39,15 @@ TC_DEF = 3.55
 #      • Los montos van sin "S/" ni comas. El guion bajo solo separa los miles: 23_600_000 = 23,600,000.
 #      • NETO de reaseguro se compara con el monto RETENIDO del Excel; BRUTO, con el monto DIRECTO.
 #      • Una línea puede sumar varias del Excel: PROPIEDAD = Vivienda + Negocios.
-#      • El orden de la lista es el orden en el reporte.
+#      • El orden de la lista es el orden en el reporte. Cada línea lleva su ícono (Vida ♥, Autos 🚗,
+#        Propiedad 🏠, Empresas 🏢), según el nombre.
 #      • Una fila con "#" adelante NO sale en el reporte (ni en el gráfico).
-#        Para activar VIDA o AUTOS: borra el "#", pon sus estimados y revisa que el nombre entre corchetes
-#        sea el de la columna "Linea" del Excel (mayúsculas y tildes no importan).
+#      • Con estimado 0 la línea sale igual, con su monto real y "estimado por definir" (barra vacía).
+#      • Excel de hoy: Vivienda, Negocios, Comerciales y Autos. Vida todavía no viene en el Excel.
 LINEAS = [
     #  NOMBRE          NETO           BRUTO          LÍNEAS DEL EXCEL
     # ("VIDA",                  0,             0,  ["vida"]),
-    # ("AUTOS",                 0,             0,  ["autos", "vehiculos"]),
+    ("AUTOS",                   0,             0,  ["autos", "auto", "vehiculos"]),
     ("PROPIEDAD",      11_900_000,   202_500_000,  ["vivienda", "negocios"]),
     ("EMPRESAS",       23_600_000,   440_100_000,  ["comerciales"]),
 ]
@@ -63,6 +64,17 @@ TIPO_CAMBIO = 3.50
 #    Si se quedan con la 2, también puedes borrar en el código el bloque marcado
 #    >>> OPCIÓN 1 ... <<< FIN OPCIÓN 1.
 OPCIONES = ["1", "2"]
+
+# 4) DE DÓNDE SALE EL CLIMA
+#    "whatsapp"     = del mensaje de WhatsApp (mensaje_whatsapp.txt), como "generar reporte whatsapp.py".
+#    "observatorio" = del Observatorio Pacífico (snapshot de la API + mensaje_observatorio.txt).
+FUENTE_CLIMA = "whatsapp"
+
+# 5) SUBIR A ONEDRIVE (y dejar el envío automático del correo)
+#    False = el PPT y el PNG quedan solo en la carpeta "reporte_generado_propuesta" (para revisar).
+#    True  = se guardan en la carpeta de OneDrive de configuracion.txt y se deja el envío para Power Automate,
+#            igual que el reporte normal. En ese caso sale UNA sola opción (la primera de OPCIONES), sin sufijo.
+ENVIAR_A_ONEDRIVE = False
 # ══════════════════════════════════════════════════════════════════════════════════════════════════
 
 
@@ -76,8 +88,14 @@ def _cargar(nombre_archivo, alias):
     return mod
 
 
-obs = _cargar("generar reporte observatorio.py", "reporte_fen_observatorio")
-base = obs.base
+if str(FUENTE_CLIMA).strip().lower().startswith("obs"):
+    obs = _cargar("generar reporte observatorio.py", "reporte_fen_observatorio")
+    wsp = None
+    base = obs.base
+else:
+    wsp = _cargar("generar reporte whatsapp.py", "reporte_fen_whatsapp")
+    obs = None
+    base = wsp.base
 
 
 # ---------------------------------------------------------------- configuración propia
@@ -91,9 +109,9 @@ _OPCION_ACTUAL = ["2"]          # la cambia main() en cada vuelta
 
 
 def leer_extra():
-    # solo las filas de LINEAS sin "#" y con algún estimado > 0; las demás no salen ni en el gráfico
+    # todas las filas de LINEAS sin "#" (las comentadas no salen ni en el gráfico); estimado 0 = por definir
     activas = [(nom, float(neto or 0), float(bruto or 0), {_norm(x) for x in excel})
-               for nom, neto, bruto, excel in LINEAS if (neto or 0) > 0 or (bruto or 0) > 0]
+               for nom, neto, bruto, excel in LINEAS]
     return {"tc": TIPO_CAMBIO, "lineas": activas, "grafico": "B" if _OPCION_ACTUAL[0] == "2" else "A"}
 
 
@@ -229,18 +247,77 @@ C_BRUTO = (0x4F, 0xA3, 0xDB)    # impacto bruto: azul medio (mismo tono, más cl
 C_RIEL = (0xE4, 0xEA, 0xF2)     # estimado: riel gris
 
 
+# Ícono de cada línea de seguro: glifo blanco en un círculo de color (como los íconos del reporte)
+COLOR_LINEA = {"VIDA": (0xC2, 0x18, 0x5B), "AUTOS": (0x00, 0x83, 0x8F), "PROPIEDAD": (0x0A, 0x5F, 0xA8),
+               "EMPRESAS": (0x5E, 0x35, 0xB1), "TOTAL": (0x45, 0x55, 0x6B)}
+
+
+def _g_casa(dr, c, s):
+    w = s // 14
+    dr.line((s*.10, s*.50, s*.50, s*.14, s*.90, s*.50), fill=c, width=w, joint="curve")
+    dr.rectangle((s*.22, s*.46, s*.78, s*.86), outline=c, width=w)
+    dr.rectangle((s*.42, s*.62, s*.58, s*.86), fill=c)
+
+
+def _g_auto(dr, c, s):
+    w = s // 14
+    dr.rounded_rectangle((s*.08, s*.46, s*.92, s*.72), radius=s*.08, outline=c, width=w)
+    dr.line((s*.24, s*.47, s*.34, s*.28, s*.66, s*.28, s*.78, s*.47), fill=c, width=w, joint="curve")
+    for x in (.28, .72):
+        dr.ellipse((s*(x-.11), s*.64, s*(x+.11), s*.86), fill=c)
+
+
+def _g_edificio(dr, c, s):
+    w = s // 16
+    dr.rectangle((s*.24, s*.10, s*.76, s*.90), outline=c, width=w)
+    for yy in (.24, .40, .56):
+        for xx in (.36, .56):
+            dr.rectangle((s*xx, s*yy, s*(xx+.09), s*(yy+.09)), fill=c)
+    dr.rectangle((s*.44, s*.72, s*.56, s*.90), fill=c)
+
+
+def _g_vida(dr, c, s):
+    dr.ellipse((s*.12, s*.18, s*.52, s*.58), fill=c)
+    dr.ellipse((s*.48, s*.18, s*.88, s*.58), fill=c)
+    dr.polygon([(s*.15, s*.47), (s*.85, s*.47), (s*.50, s*.86)], fill=c)
+
+
+def _g_total(dr, c, s):
+    w = s // 12
+    dr.line((s*.74, s*.18, s*.26, s*.18, s*.54, s*.50, s*.26, s*.82, s*.74, s*.82), fill=c, width=w)
+
+
+GLIFO_LINEA = {"VIDA": _g_vida, "AUTOS": _g_auto, "PROPIEDAD": _g_casa, "EMPRESAS": _g_edificio, "TOTAL": _g_total}
+
+
+def icono_linea(nombre):
+    n = _norm(nombre).upper()
+    glifo = next((g for k, g in GLIFO_LINEA.items() if n.startswith(k[:4])), _g_edificio)
+    color = next((c for k, c in COLOR_LINEA.items() if n.startswith(k[:4])), (0x45, 0x55, 0x6B))
+    return base.icono_circulo(glifo, color, 192)
+
+
 def medidas(sn):
     """Las barras de cada fila (en las dos opciones): primero bruto, debajo neto de reaseguro."""
     return [("Impacto bruto", "bruto", "bruto_est", C_BRUTO),
             ("Impacto neto de reaseguro", "neto", "neto_est", C_NETO)]
 
 
+def _unir(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " y " + xs[-1]
+
+
 def total_de(sn):
-    """OPCIÓN 1: una sola fila con la suma de todas las líneas activas."""
-    ls = sn["lineas"]
-    return [{"nombre": "TOTAL", "detalle": " + ".join(l_["nombre"].capitalize() for l_ in ls),
-             "cant": sum(l_["cant"] for l_ in ls),
-             **{k: sum(l_[k] for l_ in ls) for k in ("bruto", "bruto_est", "neto", "neto_est")}}]
+    """OPCIÓN 1: una fila TOTAL con la suma de las líneas que tienen estimado; las líneas aún sin estimado
+    (p. ej. Autos) van aparte debajo, para no inflar el % de avance."""
+    con = [l_ for l_ in sn["lineas"] if l_["neto_est"] or l_["bruto_est"]]
+    sin = [l_ for l_ in sn["lineas"] if not (l_["neto_est"] or l_["bruto_est"])]
+    filas = []
+    if con:
+        filas.append({"nombre": "TOTAL", "detalle": " + ".join(l_["nombre"].capitalize() for l_ in con),
+                      "cant": sum(l_["cant"] for l_ in con),
+                      **{k: sum(l_[k] for l_ in con) for k in ("bruto", "bruto_est", "neto", "neto_est")}})
+    return filas + sin
 
 
 def alto_tarjeta(sn):
@@ -264,7 +341,7 @@ def _valor(ln, clave, clave_est):
     B = base
     real, est = ln[clave], ln[clave_est]
     if not est:
-        return [(soles(real), True, B.P_INK), ("  sin estimado", False, B.P_GREY)]
+        return [(soles(real), True, B.P_INK), ("  · estimado por definir", False, B.P_GREY)]
     return [(soles(real), True, B.P_INK), (" de " + soles(est), False, B.P_GREY), (" · " + pct(real, est), True, B.P_INK)]
 
 
@@ -288,7 +365,9 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
     alto_linea = (h - head - 0.18) / len(sn["lineas"])
     yy = y + head + 0.1
     for ln in sn["lineas"]:
-        B.texto(slide, x0, yy, ancho, 0.2,
+        lado = 0.2 if compacta else 0.24
+        B.icono(slide, icono_linea(ln["nombre"]), x0, yy - (0.0 if compacta else 0.02), lado)
+        B.texto(slide, x0 + lado + 0.06, yy, ancho - lado - 0.06, 0.2,
                 [[(ln["nombre"].upper(), "xb", B.P_INK),
                   (f"  {ln['cant']} siniestros" + (f" · {ln['detalle']}" if ln.get("detalle") else ""), False, B.P_GREY)]],
                 8.5 if compacta else 9, nombre="Fila " + ln["nombre"])
@@ -317,12 +396,15 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
 def main():
     leer_obs = base.leer_datos             # lo deja puesto obs.main(); aquí se envuelve
 
+    lector_wsp = wsp.hacer_lector(base.leer_datos) if wsp else None
+
     def leer_con_siniestros(ruta):
-        d = obs.leer_datos_observatorio(ruta)
+        d = lector_wsp(ruta) if wsp else obs.leer_datos_observatorio(ruta)
         # Para hacer espacio a la tarjeta de siniestros, el pronóstico queda en lo esencial:
         # Costa, Sierra, niveles de lluvia y quebradas (sin "Acumulados previstos" ni "Otros avisos").
-        d["p1"] = [resumir_listas(it) for it in d["p1"]
-                   if it.split(":")[0].strip() in ("Costa", "Sierra", "Selva", "Quebradas")]   # los niveles ya están en el mapa
+        if obs:
+            d["p1"] = [resumir_listas(it) for it in d["p1"]
+                       if it.split(":")[0].strip() in ("Costa", "Sierra", "Selva", "Quebradas")]   # niveles: en el mapa
         d["calor"] = sorted((compactar_calor(resumir_listas(it)) for it in d.get("calor") or []),
                             key=lambda t: "dptos." not in t)     # el aviso que cubre más departamentos va primero
         for k in ("lluvias", "vias", "rios", "huaicos", "oleaje", "p1"):
@@ -335,7 +417,10 @@ def main():
             etq, _, txt = it.partition(":")
             unidos.append(f"Calor en {etq.strip().lower()}: {txt.strip()}")
         for it in d.get("oleaje") or []:
-            etq, _, txt = it.partition(":")
+            etq, sep, txt = it.partition(":")
+            if not sep or len(etq) > 45:                     # sin etiqueta de lugar
+                unidos.append(f"Oleaje: {it.strip()}")
+                continue
             lugar = "el litoral" if etq.strip().lower() == "litoral" else etq.strip()
             unidos.append(f"Oleaje en {lugar}: {txt.strip()}")
         # con dos barras por línea la tarjeta de siniestros crece: el pronóstico se acorta a lo esencial
@@ -363,20 +448,30 @@ def main():
 
     def conf_propuesta(carpeta):
         c = orig_conf(carpeta)
-        c.update({"salida": SALIDA, "modo": "ninguno", "siniestros": "no"})   # nada a OneDrive ni correo
-        return c
+        c["siniestros"] = "no"
+        if not ENVIAR_A_ONEDRIVE:
+            c.update({"salida": SALIDA, "modo": "ninguno"})   # solo para revisar: nada a OneDrive ni correo
+        return c                                              # con ENVIAR_A_ONEDRIVE: igual que el reporte normal
 
     os.makedirs(SALIDA, exist_ok=True)
     base.leer_configuracion = conf_propuesta
     base.dibujar_siniestros = dibujar_proyeccion
-    base.VERSION = f"{VERSION_PROP} · {obs.VERSION_OBS} · diseño {base.VERSION}"
+    base.VERSION = f"{VERSION_PROP} · {obs.VERSION_OBS if obs else wsp.VERSION_WSP} · diseño {base.VERSION}"
     if len(sys.argv) == 1 or sys.argv[1].startswith("-"):
-        sys.argv.insert(1, os.path.join(CARPETA, "mensaje_observatorio.txt"))
+        sys.argv.insert(1, os.path.join(CARPETA, "mensaje_whatsapp.txt" if wsp else "mensaje_observatorio.txt"))
     base.leer_datos = leer_con_siniestros
+    if wsp:
+        base.cargar_radar = wsp.radar_sin_api               # mapa desde el txt (o snapshot.json de hoy)
 
     opciones = [o for o in (str(x).strip() for x in OPCIONES) if o in ("1", "2")] or ["2"]
     if os.environ.get("FEN_GRAFICO"):                       # solo para pruebas
         opciones = ["1" if os.environ["FEN_GRAFICO"].upper().startswith(("A", "1")) else "2"]
+    if ENVIAR_A_ONEDRIVE and len(opciones) > 1:
+        print(f"  [!] ENVIAR_A_ONEDRIVE = True: se genera y envía solo la opción {opciones[0]} "
+              f"(deja una sola en OPCIONES para elegir cuál).")
+        opciones = opciones[:1]
+    print("[--] Propuesta: " + ("se sube a OneDrive y se deja el envío automático." if ENVIAR_A_ONEDRIVE else
+                                 f"solo para revisar, en {SALIDA} (no se sube a OneDrive)."))
     # el mismo número de reporte para todas las opciones (si NUMERO está vacío en el txt)
     sig_orig, num = base.siguiente_numero, []
     base.siguiente_numero = lambda carpeta: num[0] if num else (num.append(sig_orig(carpeta)) or num[0])

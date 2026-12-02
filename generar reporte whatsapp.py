@@ -141,8 +141,8 @@ def separar_complemento(ruta):
     return tmp, compl
 
 
-def main():
-    leer_orig = base.leer_datos
+def hacer_lector(leer_orig):
+    """Lector del txt de WhatsApp (con complemento, mapa desde el txt, etc.). Lo usa también la propuesta."""
     base.FUENTES_MIN = (7.5, 7.0, 6.5, 6.0, 5.5)     # en el respaldo se prefiere letra algo menor antes que recortar
 
     def leer_respaldo(ruta):
@@ -192,7 +192,11 @@ def main():
         print("[--] MODO RESPALDO: el clima sale del mensaje de WhatsApp (sin API del Observatorio).")
         return d
 
-    base.leer_datos = leer_respaldo
+    return leer_respaldo
+
+
+def main():
+    base.leer_datos = hacer_lector(base.leer_datos)
     base.cargar_radar = radar_sin_api
     base.VERSION = f"{VERSION_WSP} · diseño {base.VERSION}"
     if len(sys.argv) == 1 or sys.argv[1].startswith("-"):

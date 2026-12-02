@@ -369,12 +369,29 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
     lado = 0.22 if compacta else 0.26               # ícono de la línea; todo lo demás se alinea a su derecha
     xi, ai = x0 + lado + 0.08, ancho - lado - 0.08
     for ln in sn["lineas"]:
-        # renglón del nombre: ícono y texto con el mismo alto y centrados (quedan alineados)
-        B.icono(slide, icono_linea(ln["nombre"]), x0, yy, lado)
-        B.texto(slide, xi, yy, ai, lado,
-                [[(ln["nombre"].upper(), "xb", B.P_INK),
-                  (f"  {ln['cant']} siniestros" + (f" · {ln['detalle']}" if ln.get("detalle") else ""), False, B.P_GREY)]],
-                8.5 if compacta else 9, anchor=B.MSO_ANCHOR.MIDDLE, nombre="Fila " + ln["nombre"])
+        if ln["nombre"] == "TOTAL":
+            # OPCIÓN 1: sin ícono; el n.º de siniestros va en una etiqueta del color del total
+            xi, ai = x0, ancho
+            fs_t = 9
+            w_t = B.ancho_pt("TOTAL", fs_t, "xb") / 72 + 0.12
+            B.texto(slide, x0, yy, w_t, lado, [[("TOTAL", "xb", B.P_INK)]], fs_t, anchor=B.MSO_ANCHOR.MIDDLE,
+                    nombre="Fila TOTAL")
+            etq = f"{ln['cant']} siniestros"
+            w_p = B.ancho_pt(etq, 8, True) / 72 + 0.26
+            pill = B.caja(slide, x0 + w_t, yy + 0.02, w_p, lado - 0.04, B.RGBColor(*COLOR_LINEA["TOTAL"]), None,
+                          B.MSO_SHAPE.ROUNDED_RECTANGLE, "Total siniestros")
+            pill.adjustments[0] = 0.5
+            B.texto(slide, x0 + w_t, yy + 0.02, w_p, lado - 0.04, [[(etq, True, B.WHITE)]], 8,
+                    align=B.PP_ALIGN.CENTER, anchor=B.MSO_ANCHOR.MIDDLE, nombre="Total siniestros texto")
+        else:
+            # renglón del nombre: ícono y texto con el mismo alto y centrados (quedan alineados)
+            xi, ai = x0 + lado + 0.08, ancho - lado - 0.08
+            B.icono(slide, icono_linea(ln["nombre"]), x0, yy, lado)
+            B.texto(slide, xi, yy, ai, lado,
+                    [[(ln["nombre"].upper(), "xb", B.P_INK),
+                      (f"  {ln['cant']} siniestros" + (f" · {ln['detalle']}" if ln.get("detalle") else ""), False,
+                       B.P_GREY)]],
+                    8.5 if compacta else 9, anchor=B.MSO_ANCHOR.MIDDLE, nombre="Fila " + ln["nombre"])
         sy = yy + lado + 0.04
         if ln.get("incluye"):                      # opción 1: qué categorías suma el total
             B.texto(slide, xi, sy - 0.02, ai, 0.18, [[(ln["incluye"], False, B.P_GREY)]], 7.5, nombre="Total incluye")

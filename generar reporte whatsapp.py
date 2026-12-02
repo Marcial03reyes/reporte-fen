@@ -141,6 +141,38 @@ def separar_complemento(ruta):
     return tmp, compl
 
 
+DEPARTAMENTOS = ("Amazonas", "Áncash", "Apurímac", "Arequipa", "Ayacucho", "Cajamarca", "Callao", "Cusco", "Huancavelica",
+                 "Huánuco", "Ica", "Junín", "La Libertad", "Lambayeque", "Lima", "Loreto", "Madre de Dios", "Moquegua",
+                 "Pasco", "Piura", "Puno", "San Martín", "Tacna", "Tumbes", "Ucayali")
+ORDEN_NV = {"Amarillo": 1, "Naranja": 2, "Rojo": 3}
+# Grado de afectación según lo que reporta el mensaje (cuando la lista oficial de avisos no viene completa)
+GRAVE = re.compile(r"\b(fuertes?|intensas?|extrema|interrumpid\w*|inundad\w*|desborde|huaico\w*|colaps\w*|"
+                   r"tormenta|aniegos?)\b", re.I)
+
+
+def niveles_por_reportes(d):
+    """Nivel por departamento según los hechos del txt: Naranja si hay lluvia fuerte/intensa, tránsito interrumpido,
+    inundación, desborde o huaico; Amarillo para cualquier otro reporte. (Rojo solo viene del aviso oficial.)"""
+    norm = {base._sin_tildes(x).lower(): x for x in DEPARTAMENTOS}
+    niv = {}
+    for k in ("lluvias", "vias", "rios", "huaicos"):
+        for it in d.get(k) or []:
+            if it in (d.get("opcionales") or []):
+                continue
+            lugar, sep, txt = it.partition(":")
+            if not sep:
+                continue
+            lugar = re.sub(r"\s*\(.*\)\s*$", "", lugar).strip()
+            for parte in re.split(r",\s*|\s+y\s+", lugar):
+                dep = norm.get(base._sin_tildes(parte).lower().strip())
+                if not dep:
+                    continue
+                nv = "Naranja" if GRAVE.search(txt) else "Amarillo"
+                if ORDEN_NV[nv] > ORDEN_NV.get(niv.get(dep), 0):
+                    niv[dep] = nv
+    return niv
+
+
 def hacer_lector(leer_orig):
     """Lector del txt de WhatsApp (con complemento, mapa desde el txt, etc.). Lo usa también la propuesta."""
     base.FUENTES_MIN = (7.5, 7.0, 6.5, 6.0, 5.5)     # en el respaldo se prefiere letra algo menor antes que recortar
@@ -173,9 +205,17 @@ def hacer_lector(leer_orig):
             na = re.search(r"aviso\D{0,12}(\d{3})", tit)
             d["aviso_lluvias_num"] = int(na.group(1)) if na else None
             d["aviso_dptos"] = {}
+        # El mapa también refleja lo reportado en otros departamentos (lluvias, vías, ríos, huaicos);
+        # el nivel oficial del aviso manda si es mayor.
+        if d.get("aviso_lluvias") is not None or lista:
+            avl = dict(d.get("aviso_lluvias") or {})
+            for dep, nv in niveles_por_reportes(d).items():
+                if ORDEN_NV[nv] > ORDEN_NV.get(avl.get(dep), 0):
+                    avl[dep] = nv
+            d["aviso_lluvias"] = avl
         # Íconos de quebrada: departamentos con quebradas activadas o huaicos en el txt
         deps = []
-        for k in ("rios", "huaicos"):
+        for k in ("rios", "huaicos", "vias"):
             for it in d.get(k) or []:
                 lugar, sep, txt = it.partition(":")
                 if it in d["opcionales"]:

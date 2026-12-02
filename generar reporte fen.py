@@ -2087,6 +2087,8 @@ def construir(d, salida_pptx, borrador=False):
     MIN_FS = 7.5
 
     def alto_tit(t, ancho, s=13):
+        if t == "-":                          # bloque sin subtítulo (lo usa la propuesta para ganar espacio)
+            return 0.0
         return contar_lineas("", t.upper(), s, ancho * 72 * 0.995) * s * 1.2 / 72 + 0.08
 
     def fs_izq(LW, y1):
@@ -2109,7 +2111,8 @@ def construir(d, salida_pptx, borrador=False):
     def fs_der(RW):
         rw = RW - 0.56
         y1d = ry1 - alto_bloque_radar(RW)           # el bloque del Radar ocupa la parte baja de la columna
-        need = lambda f: sum(alto_tit(t, rw) + alto_lista(it, f, rw, esp_der(bloques)) + 0.22 for t, _, it in bloques)
+        need = lambda f: sum(alto_tit(t, rw) + alto_lista(it, f, rw, esp_der(bloques)) + (0.22 if t != "-" else 0.08)
+                             for t, _, it in bloques)
         fs = 12.5
         while fs > MIN_FS and need(fs) > y1d - ry0:
             fs -= 0.5
@@ -2341,12 +2344,13 @@ def construir(d, salida_pptx, borrador=False):
     y = ry0
     for i, (t, col, items) in enumerate(bloques):
         ht = alto_tit(t, rl_w)
-        texto(slide, rl_x, y, rl_w, ht, t.upper(), 13, col, "xb")
+        if ht:
+            texto(slide, rl_x, y, rl_w, ht, t.upper(), 13, col, "xb")
         h = alto_lista(items, fs2, rl_w, esp_der(bloques))
         vinetas(slide, rl_x, y + ht, rl_w, h + 0.02, items, fs2,
                 t.capitalize() if i >= len(bloques_base) else f"Pronostico {i + 1}", esp=esp_der(bloques),
                 align=PP_ALIGN.LEFT)   # columna angosta: justificado deja huecos grandes
-        y += ht + h + 0.22
+        y += ht + h + (0.22 if ht else 0.08)
         if i < len(bloques) - 1:
             linea_h(slide, rl_x, RX + RW - 0.28, y - 0.11)
     if rz and rz_estilo != "mapa":

@@ -220,6 +220,25 @@ def compactar(item, maximo=150):
     return f"{etq.strip()}: {txt}" if etq else txt
 
 
+CLAVE_PRONOSTICO = [(re.compile(r"alerta|aviso|rojo|naranja", re.I), 3), (re.compile(r"\d+\s*mm", re.I), 2),
+                    (re.compile(r"granizo|nevada|helada", re.I), 1)]
+
+
+def resumir_pronostico(item, maximo=115):
+    """'Costa: Hoy culmina el aviso… El Senamhi emitió una nueva alerta roja para Piura y Tumbes, con acumulados de hasta
+    80 mm/día…' -> 'Costa: El Senamhi emitió una nueva alerta roja para Piura y Tumbes, con acumulados de hasta 80 mm/día…'
+    Se queda con la oración más informativa (alerta/nivel, milímetros) y la acorta."""
+    etq, sep, txt = item.partition(":")
+    if not sep or len(etq) > 40:
+        return compactar(item, maximo)
+    frases = [f.strip() for f in re.split(r"(?<=[.!])\s+(?=[A-ZÁÉÍÓÚÑ])", txt.strip()) if f.strip()]
+    if len(frases) > 1:
+        puntaje = lambda f: sum(p_ for rx, p_ in CLAVE_PRONOSTICO if rx.search(f))
+        mejor = max(frases, key=lambda f: (puntaje(f), -frases.index(f)))
+        txt = mejor
+    return compactar(f"{etq.strip()}: {txt}", maximo)
+
+
 def compactar_calor(item):
     """'Costa y sierra: máximas de hasta 37 °C. Nivel extremo (rojo) en 11 dptos. (incl. …) (aviso …)'
     -> 'Costa y sierra: hasta 37 °C; extremo en 11 dptos. (incl. …).'"""
@@ -493,7 +512,20 @@ def main():
             lugar = "el litoral" if etq.strip().lower() == "litoral" else etq.strip()
             unidos.append(f"Oleaje en {lugar}: {txt.strip()}")
         # con dos barras por línea la tarjeta de siniestros crece: el pronóstico se acorta a lo esencial
-        d["p1"] = [compactar(it, 115) for it in d["p1"] + unidos]
+        p1_ = [resumir_pronostico(it) if re.match(r"(Costa|Sierra|Selva)\b", it) else it for it in d["p1"]]
+        if wsp:                                  # la nota general del WhatsApp no entra; el oleaje, en una sola línea
+            p1_ = [it for it in p1_ if not it.startswith("Nota:")]
+            aviso = next((u for u in unidos if re.search(r"aviso especial de oleaje", u, re.I)), None)
+            puertos = next((u for u in unidos if u.lower().startswith("oleaje en puertos")), None)
+            if aviso:
+                m_ = re.search(r"N\.?\s*°\s*([\d-]+).*?hasta el (\d{2}/\d{2})", aviso)
+                linea = "Oleaje: aviso " + (f"N.° {m_.group(1)} de la DHN vigente hasta el {m_.group(2)}" if m_ else "vigente")
+                if puertos:
+                    mp = re.search(r"(\d+)\s+puertos cerrados", puertos)
+                    linea += f"; {mp.group(1)} puertos cerrados" if mp else ""
+                unidos = [u for u in unidos if not u.startswith("Oleaje")] + [linea + "."]
+        d["p1"] = [compactar(it, 115) for it in p1_ + unidos]
+        d["p1_titulo"] = "-"                     # sin el subtítulo "HOY": la tarjeta ya dice "Pronósticos y avisos"
         d["calor"], d["oleaje"] = [], []
         d["avisos_derecha"] = True      # Estatus = hechos reportados; derecha = pronóstico + avisos (calor, oleaje)
         sn = cargar_siniestros_proyeccion(leer_extra())     # se lee en cada opción

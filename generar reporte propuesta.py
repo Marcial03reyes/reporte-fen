@@ -24,7 +24,7 @@ import re
 import sys
 import warnings
 
-VERSION_PROP = "2026-12-02b (Impacto de siniestros: monto real vs. presupuestado; compensación al cliente y desembolso Pacífico)"
+VERSION_PROP = "2026-12-02c (Impacto de siniestros: monto real vs. presupuestado; solo contraesperado bruto PACÍFICO)"
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(CARPETA, "reporte_generado_propuesta")
 TC_DEF = 3.55
@@ -80,6 +80,11 @@ FUENTE_CLIMA = "whatsapp"
 #    True  = se guardan en la carpeta de OneDrive de configuracion.txt y se deja el envío para Power Automate,
 #            igual que el reporte normal. En ese caso sale UNA sola opción (la primera de OPCIONES), sin sufijo.
 ENVIAR_A_ONEDRIVE = False
+
+# 6) FILA "Desembolso PACÍFICO" (monto neto / retenido) en la tarjeta de siniestros
+#    False = no se muestra: cada línea lleva solo "Contraesperado bruto PACÍFICO".
+#    True  = vuelve la segunda fila con el desembolso.
+MOSTRAR_DESEMBOLSO = False
 # ══════════════════════════════════════════════════════════════════════════════════════════════════
 
 
@@ -323,9 +328,11 @@ def icono_linea(nombre):
 
 def medidas(sn):
     """Las barras de cada fila (en las dos opciones):
-    bruto (monto directo)  = compensación pagada al cliente;  neto (monto retenido) = desembolso de Pacífico."""
-    return [("Compensación pagada al cliente", "bruto", "bruto_est", C_BRUTO),
-            ("Desembolso PACÍFICO", "neto", "neto_est", C_NETO)]
+    bruto (monto directo)  = contraesperado bruto de Pacífico;  neto (monto retenido) = desembolso de Pacífico."""
+    filas = [("Contraesperado bruto PACÍFICO", "bruto", "bruto_est", C_BRUTO)]
+    if MOSTRAR_DESEMBOLSO:
+        filas.append(("Desembolso PACÍFICO", "neto", "neto_est", C_NETO))
+    return filas
 
 
 def marcas_notas(sn):

@@ -194,6 +194,11 @@ def soles(v):
     return f"S/ {v:,.0f}"
 
 
+def soles_mm(v):
+    """Monto real siempre en millones (MM), con 2 decimales: S/ 0.86 MM, S/ 1.02 MM."""
+    return f"S/ {v / 1e6:,.2f} MM"
+
+
 def pct(a, b):
     p_ = 100 * a / b if b else 0
     if p_ >= 1:
@@ -484,7 +489,7 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
             else:                                  # una sola barra (bruto): sin texto, el título ya dice "BRUTOS"
                 y_barra = sy + 0.06
             _barra(slide, xi, y_barra, w_lab, 0.065, real, est, color, nom)
-            fila = [(x_real, COL_REAL, [(soles(real), True, B.P_INK)]),
+            fila = [(x_real, COL_REAL, [(soles_mm(real), True, B.P_INK)]),
                     (x_pres, COL_PRES, [(soles(est), False, gris)] if est else [("por definir", False, gris)]),
                     (x_pct, COL_PCT, [(pct(real, est), True, B.P_INK)] if est else [("–", False, gris)])]
             for xc, wc, partes in fila:

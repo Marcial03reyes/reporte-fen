@@ -410,9 +410,9 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
     # encabezado de las columnas (una sola vez)
     yy = y + head + 0.08
     gris = B.P_GREY
-    for xc, wc, t1, t2 in ((x_real - 0.1, COL_REAL + 0.1, "Monto", "real"),
-                           (x_pres - 0.1, COL_PRES + 0.1, "Monto", "presupuestado"), (x_pct, COL_PCT, "%", "avance")):
-        B.texto(slide, xc, yy, wc, 0.28, [[(t1, True, gris)], [(t2, True, gris)]], 7, align=B.PP_ALIGN.RIGHT,
+    for xc, wc, t1, t2 in ((x_real, COL_REAL, "Monto", "real"),
+                           (x_pres, COL_PRES, "Monto", "presupuestado"), (x_pct, COL_PCT, "%", "avance")):
+        B.texto(slide, xc - 0.04, yy, wc + 0.08, 0.28, [[(t1, True, gris)], [(t2, True, gris)]], 7, align=B.PP_ALIGN.CENTER,
                 anchor=B.MSO_ANCHOR.BOTTOM, nombre=f"Columna {t1} {t2}")
     yy += 0.32
 
@@ -452,7 +452,7 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
                     (x_pres, COL_PRES, [(soles(est), False, gris)] if est else [("por definir", False, gris)]),
                     (x_pct, COL_PCT, [(pct(real, est), True, B.P_INK)] if est else [("–", False, gris)])]
             for xc, wc, partes in fila:
-                B.texto(slide, xc, sy, wc, FILA_MEDIDA - 0.03, [partes], 8, align=B.PP_ALIGN.RIGHT,
+                B.texto(slide, xc - 0.04, sy, wc + 0.08, FILA_MEDIDA - 0.03, [partes], 8, align=B.PP_ALIGN.CENTER,
                         anchor=B.MSO_ANCHOR.MIDDLE)
             sy += FILA_MEDIDA
         yy = sy + 0.04

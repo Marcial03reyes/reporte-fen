@@ -52,7 +52,7 @@ WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 PILL = RGBColor(0xE6, 0xF4, 0xF6)
 RED = RGBColor(0xC4, 0x12, 0x3F)
 
-VERSION = "2026-12-01b (Pacífico Seguros y EPS; opcionales se recortan primero)"
+VERSION = "2026-12-01c (pie: Pacífico Seguros y EPS; título Impacto y exposición)"
 FUENTES_MIN = (7.5, 7.0, 6.5)   # letra mínima que se prueba antes de recortar texto (el respaldo baja hasta 5.5)
 
 FONT_XB = "Nunito ExtraBold"   # títulos con más peso (recursos/fuentes/Nunito-ExtraBold.ttf)
@@ -1791,7 +1791,7 @@ def dibujar_panel_mapa(slide, d, rz, impactos, px, py, pw, ph):
         mw += 0.4
     lx = px + 0.2
     la = pw - 0.35 - mw - 0.25
-    tit_p, fs_tp = "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS Y EPS", 11.5
+    tit_p, fs_tp = "IMPACTO Y EXPOSICIÓN", 11.5
     while fs_tp > 8.5 and ancho_pt(tit_p, fs_tp, True) * 1.08 > la * 72:   # el título siempre en una línea
         fs_tp -= 0.5
     texto(slide, lx, py + 0.1, la, 0.26, tit_p, fs_tp, P_BLUE_DK, "xb")
@@ -2218,7 +2218,7 @@ def construir(d, salida_pptx, borrador=False):
         px, py, pw, ph = LX + 0.22, 5.52, LW - 0.44, 1.2
         panel = caja(slide, px, py, pw, ph, P_TINT, None, MSO_SHAPE.ROUNDED_RECTANGLE, "Panel impacto")
         panel.adjustments[0] = 0.12
-        texto(slide, px + 0.22, py + 0.1, pw - 0.4, 0.3, "IMPACTO Y EXPOSICIÓN · PACÍFICO SEGUROS Y EPS", 13, P_BLUE_DK, True)
+        texto(slide, px + 0.22, py + 0.1, pw - 0.4, 0.3, "IMPACTO Y EXPOSICIÓN", 13, P_BLUE_DK, True)
         col_w = (pw - 0.44) / 2
         for j, (etq, ic, col, valor) in enumerate(impactos):
             cx = px + 0.22 + j * col_w
@@ -2234,7 +2234,7 @@ def construir(d, salida_pptx, borrador=False):
     elif compacto:
         panel = caja(slide, px, py, pw, ph, P_TINT, None, MSO_SHAPE.ROUNDED_RECTANGLE, "Panel impacto")
         panel.adjustments[0] = 0.25 if not (hay_agencias or hay_casos) else 0.14
-        texto(slide, px + 0.2, py, 2.4, 0.6, [[("IMPACTO Y EXPOSICIÓN", True, P_BLUE_DK)], [("PACÍFICO SEGUROS Y EPS", True, P_BLUE_DK)]],
+        texto(slide, px + 0.2, py, 2.4, 0.6, [[("IMPACTO Y", True, P_BLUE_DK)], [("EXPOSICIÓN", True, P_BLUE_DK)]],
               10, anchor=MSO_ANCHOR.MIDDLE)
         resto = pw - 2.6
         col_w = resto / 2
@@ -2321,9 +2321,9 @@ def construir(d, salida_pptx, borrador=False):
     if not cabe:
         print("  Aviso: hay mucho texto; revisa en el PPT que nada quede cortado.")
 
-    # ---- Pie: "Pacífico Seguros" a la izquierda; torito y logo de Pacífico a la derecha
+    # ---- Pie: "Pacífico Seguros y EPS" a la izquierda; torito y logo de Pacífico a la derecha
     # (la sección [PIE DE PAGINA] del .txt ya no se usa; se acepta para no romper archivos antiguos)
-    texto(slide, 0.6, 6.98, 8.5, 0.42, "Pacífico Seguros", 10, P_GREY, True, anchor=MSO_ANCHOR.MIDDLE,
+    texto(slide, 0.6, 6.98, 8.5, 0.42, "Pacífico Seguros y EPS", 10, P_GREY, True, anchor=MSO_ANCHOR.MIDDLE,
           nombre="Pie")
     x_logo = 12.83
     if recurso("logo_pacifico.png"):

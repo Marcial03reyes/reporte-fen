@@ -308,17 +308,23 @@ def _unir(xs):
 
 
 def total_de(sn):
-    """OPCIÓN 1: solo la fila TOTAL, con la suma de las líneas que tienen estimado.
-    Las líneas aún sin estimado (p. ej. Autos) no entran, para no inflar el % de avance."""
-    con = [l_ for l_ in sn["lineas"] if l_["neto_est"] or l_["bruto_est"]]
-    if not con:
+    """OPCIÓN 1: solo la fila TOTAL, con la suma de todas las líneas activas en LINEAS.
+    Debajo dice qué suma: 'Autos + Propiedad (Vivienda y Negocios) + Empresas'.
+    (Una línea sin estimado suma su monto real pero no suma estimado.)"""
+    ls = sn["lineas"]
+    if not ls:
         return []
     excel = {nom: ex for nom, _, _, ex in LINEAS}
-    incluye = [f"{l_['nombre'].capitalize()} ({_unir([e.capitalize() for e in excel.get(l_['nombre'], [])][:3])})"
-               if excel.get(l_["nombre"]) else l_["nombre"].capitalize() for l_ in con]
-    return [{"nombre": "TOTAL", "incluye": "Incluye " + _unir(incluye) + ".",
-             "cant": sum(l_["cant"] for l_ in con),
-             **{k: sum(l_[k] for l_ in con) for k in ("bruto", "bruto_est", "neto", "neto_est")}}]
+    partes = []
+    for l_ in ls:
+        ex = [e for e in excel.get(l_["nombre"], []) if e]
+        nom = l_["nombre"].capitalize()
+        # el detalle del Excel solo cuando la línea suma varias (Propiedad = Vivienda y Negocios)
+        partes.append(f"{nom} ({_unir([e.capitalize() for e in ex])})" if len(ex) > 1 and
+                      _norm(ex[0]) not in ("autos", "auto") else nom)
+    return [{"nombre": "TOTAL", "incluye": " + ".join(partes),
+             "cant": sum(l_["cant"] for l_ in ls),
+             **{k: sum(l_[k] for l_ in ls) for k in ("bruto", "bruto_est", "neto", "neto_est")}}]
 
 
 def alto_tarjeta(sn):

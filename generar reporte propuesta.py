@@ -419,7 +419,9 @@ def _barra(slide, x, y, w, h, real, est, color, nombre, tope=1.0):
     riel = B.caja(slide, x, y, w, h, B.RGBColor(*C_RIEL), None, B.MSO_SHAPE.ROUNDED_RECTANGLE, "Estimado " + nombre)
     riel.adjustments[0] = 0.5
     if real > 0 and est > 0:
-        b = B.caja(slide, x, y, max(h, w * min(1, real / est / tope)), h, B.RGBColor(*color), None,
+        # el relleno es el % de avance real sobre la barra completa (100 % = presupuesto);
+        # sin un ancho mínimo grande, para que avances distintos no se vean iguales
+        b = B.caja(slide, x, y, max(0.012, w * min(1, real / est / tope)), h, B.RGBColor(*color), None,
                    B.MSO_SHAPE.ROUNDED_RECTANGLE, "Real " + nombre)
         b.adjustments[0] = 0.5
 
@@ -475,11 +477,7 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
                            (x_pres, COL_PRES, "Monto", "presupuestado"), (x_pct, COL_PCT, "%", "avance")):
         B.texto(slide, xc - 0.04, yy, wc + 0.08, 0.28, [[(t1, True, gris)], [(t2, True, gris)]], 7, align=B.PP_ALIGN.CENTER,
                 anchor=B.MSO_ANCHOR.BOTTOM, nombre=f"Columna {t1} {t2}")
-    # todas las barras con la misma escala (0 a 'tope'), para que se note la diferencia entre líneas
-    tope = tope_escala(sn)
-    if tope < 1:
-        B.texto(slide, xi, yy, w_lab, 0.28, [[(f"Barra: % de avance (escala 0–{tope * 100:g} %)", False, gris)]],
-                6.5, anchor=B.MSO_ANCHOR.BOTTOM, nombre="Escala barras")
+        tope = 1.0          # barra completa = 100 % del presupuesto (tope_escala(sn) daría una escala ampliada)
     yy += 0.32
 
     for ln in sn["lineas"]:

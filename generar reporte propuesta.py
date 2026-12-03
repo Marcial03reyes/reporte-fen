@@ -89,8 +89,10 @@ MOSTRAR_DESEMBOLSO = False
 # 7) PÁRRAFO EXTRA EN EL CORREO (va debajo de "Según lo coordinado en el último Comité FEN…")
 #    {fecha} se reemplaza por FECHA_INICIO_SINIESTROS. Para que no salga, deja  NOTA_CORREO = ""
 FECHA_INICIO_SINIESTROS = "02/12/2026"
-NOTA_CORREO = ("A partir del {fecha}, el reporte incluye el análisis del impacto bruto de siniestros "
-               "en las líneas de Autos, Propiedad y Empresas.")
+NOTA_CORREO = ""
+# Texto usado el 02/12/2026 (para volver a ponerlo, quita el # y borra la línea de arriba):
+# NOTA_CORREO = ("A partir del {fecha}, el reporte incluye el análisis del impacto bruto de siniestros "
+#                "en las líneas de Autos, Propiedad y Empresas.")
 # ══════════════════════════════════════════════════════════════════════════════════════════════════
 
 

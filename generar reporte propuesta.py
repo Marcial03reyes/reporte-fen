@@ -530,6 +530,7 @@ def main():
                        if it.split(":")[0].strip() in ("Costa", "Sierra", "Selva", "Quebradas")]   # niveles: en el mapa
         d["calor"] = sorted((compactar_calor(resumir_listas(it)) for it in d.get("calor") or []),
                             key=lambda t: "dptos." not in t)     # el aviso que cubre más departamentos va primero
+        oleaje_completo = list(d.get("oleaje") or [])   # los números de puertos se leen antes de acortar
         for k in ("lluvias", "vias", "rios", "huaicos", "oleaje", "p1"):
             d[k] = [compactar(it) for it in d.get(k) or []]
         # Calor y oleaje van en la misma lista del pronóstico (un solo título = más espacio para todo):
@@ -551,13 +552,20 @@ def main():
         if wsp:                                  # la nota general del WhatsApp no entra; el oleaje, en una sola línea
             p1_ = [it for it in p1_ if not it.startswith("Nota:")]
             aviso = next((u for u in unidos if re.search(r"aviso especial de oleaje", u, re.I)), None)
-            puertos = next((u for u in unidos if u.lower().startswith("oleaje en puertos")), None)
+            puertos = next((u for u in oleaje_completo if u.lower().lstrip("*").startswith("puertos")), None)
             if aviso:
                 m_ = re.search(r"N\.?\s*°\s*([\d-]+).*?hasta el (\d{2}/\d{2})", aviso)
                 linea = "Oleaje: aviso " + (f"N.° {m_.group(1)} de la DHN vigente hasta el {m_.group(2)}" if m_ else "vigente")
                 if puertos:
                     mp = re.search(r"(\d+)\s+puertos cerrados", puertos)
-                    linea += f"; {mp.group(1)} puertos cerrados" if mp else ""
+                    tot = re.search(r"(\d+)\s+(?:\w+\s+){0,2}cierre total", puertos)
+                    par = re.search(r"(\d+)\s+(?:\w+\s+){0,2}cierre parcial", puertos)
+                    if mp:
+                        linea += f"; {mp.group(1)} puertos cerrados"
+                    elif tot or par:
+                        linea += "; " + " y ".join(x for x in (
+                            f"{tot.group(1)} puertos con cierre total" if tot else "",
+                            f"{par.group(1)} con cierre parcial" if par else "") if x)
                 unidos = [u for u in unidos if not u.startswith("Oleaje")] + [linea + "."]
         d["p1"] = [compactar(it, 115) for it in p1_ + unidos]
         d["p1_titulo"] = "-"                     # sin el subtítulo "HOY": la tarjeta ya dice "Pronósticos y avisos"

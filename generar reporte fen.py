@@ -577,6 +577,14 @@ def _fusionar(textos):
     restos = [t[corte + 1:].strip().rstrip(".").strip() for t in textos]
     if any(not r for r in restos):
         return None
+    # "km 99+800, sector San Bernardino, provincia de San Pablo, por deslizamiento…" (x2, misma causa)
+    km = [re.match(r"(km\s+[\d+]+),\s*sector\s+([^,]+),\s*provincia\s+de\s+([^,]+?)(?:,\s*([^.]+)\.?\s*(.*))?$",
+                   r, re.I) for r in restos]
+    if all(km) and len({(m.group(4) or "").strip().lower() for m in km}) == 1:
+        causa = (km[0].group(4) or "").strip()
+        extra = " ".join(m.group(5).strip() for m in km if m.group(5))
+        lugares = _unir_y([f"{m.group(1)} ({m.group(2).strip()}, {m.group(3).strip()})" for m in km])
+        return f"{pref} en el {lugares}" + (f", {causa}" if causa else "") + "." + (f" {extra}" if extra else "")
     sec = [re.match(r"sectore?s?\s+(.+?),\s*(km\b.+)$", r, re.I) for r in restos]
     if all(sec):
         return f"{pref} en los sectores " + _unir_y([f"{m.group(1)} ({m.group(2)})" for m in sec]) + "."

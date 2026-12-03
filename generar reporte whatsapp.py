@@ -163,6 +163,7 @@ def niveles_por_reportes(d):
             if not sep:
                 continue
             lugar = re.sub(r"\s*\(.*\)\s*$", "", lugar).strip()
+            lugar = re.split(r"\s+[–—-]\s+", lugar)[0]      # "Piura – río Chira" -> "Piura"
             for parte in re.split(r",\s*|\s+y\s+", lugar):
                 dep = norm.get(base._sin_tildes(parte).lower().strip())
                 if not dep:
@@ -185,6 +186,10 @@ def hacer_lector(leer_orig):
             if ruta_txt != ruta and os.path.exists(ruta_txt):
                 os.remove(ruta_txt)
         d["opcionales"] = []
+        # La sección "Afectaciones" del WhatsApp (Infraestructura / Colaboradores) no es de Pacífico: se ignora.
+        for k in ("lluvias", "vias", "rios", "huaicos", "oleaje", "calor", "p1", "p2"):
+            if isinstance(d.get(k), list):
+                d[k] = [it for it in d[k] if not re.match(r"\s*(Infraestructura|Colaboradores)\s*:", it, re.I)]
         for k, txt in compl:
             d.setdefault(k, []).append(txt)
             d["opcionales"].append(txt)
@@ -207,9 +212,11 @@ def hacer_lector(leer_orig):
             d["aviso_dptos"] = {}
         # El mapa también refleja lo reportado en otros departamentos (lluvias, vías, ríos, huaicos);
         # el nivel oficial del aviso manda si es mayor.
-        if d.get("aviso_lluvias") is not None or lista:
+        # Sin la lista oficial en el txt, el mapa sale igual, solo con lo reportado.
+        por_rep = niveles_por_reportes(d)
+        if d.get("aviso_lluvias") is not None or lista or por_rep:
             avl = dict(d.get("aviso_lluvias") or {})
-            for dep, nv in niveles_por_reportes(d).items():
+            for dep, nv in por_rep.items():
                 if ORDEN_NV[nv] > ORDEN_NV.get(avl.get(dep), 0):
                     avl[dep] = nv
             d["aviso_lluvias"] = avl

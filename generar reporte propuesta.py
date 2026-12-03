@@ -404,12 +404,22 @@ def alto_tarjeta(sn):
     return 0.38 + 0.1 + 0.3 + n * por_linea + extra + (0.17 * len(pies) + 0.12 if pies else 0) + 0.1   # aire antes de la nota *
 
 
-def _barra(slide, x, y, w, h, real, est, color, nombre):
+def tope_escala(sn):
+    """Escala común de las barras: el % de avance más alto redondeado hacia arriba (1, 2, 5, 10, 20, 25, 50, 100 %).
+    Con avances chicos (3.4 %, 0.27 %, 0.14 %) una escala de 0 a 100 % deja todas las barras iguales."""
+    mx = max([ln[k] / ln[ke] for ln in sn["lineas"] for _, k, ke, _ in medidas(sn) if ln.get(ke)] or [0])
+    for t in (0.01, 0.02, 0.05, 0.10, 0.20, 0.25, 0.50, 1.0):
+        if mx <= t:
+            return t
+    return 1.0
+
+
+def _barra(slide, x, y, w, h, real, est, color, nombre, tope=1.0):
     B = base
     riel = B.caja(slide, x, y, w, h, B.RGBColor(*C_RIEL), None, B.MSO_SHAPE.ROUNDED_RECTANGLE, "Estimado " + nombre)
     riel.adjustments[0] = 0.5
     if real > 0 and est > 0:
-        b = B.caja(slide, x, y, max(0.06, w * min(1, real / est)), h, B.RGBColor(*color), None,
+        b = B.caja(slide, x, y, max(h, w * min(1, real / est / tope)), h, B.RGBColor(*color), None,
                    B.MSO_SHAPE.ROUNDED_RECTANGLE, "Real " + nombre)
         b.adjustments[0] = 0.5
 
@@ -465,6 +475,11 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
                            (x_pres, COL_PRES, "Monto", "presupuestado"), (x_pct, COL_PCT, "%", "avance")):
         B.texto(slide, xc - 0.04, yy, wc + 0.08, 0.28, [[(t1, True, gris)], [(t2, True, gris)]], 7, align=B.PP_ALIGN.CENTER,
                 anchor=B.MSO_ANCHOR.BOTTOM, nombre=f"Columna {t1} {t2}")
+    # todas las barras con la misma escala (0 a 'tope'), para que se note la diferencia entre líneas
+    tope = tope_escala(sn)
+    if tope < 1:
+        B.texto(slide, xi, yy, w_lab, 0.28, [[(f"Barra: % de avance (escala 0–{tope * 100:g} %)", False, gris)]],
+                6.5, anchor=B.MSO_ANCHOR.BOTTOM, nombre="Escala barras")
     yy += 0.32
 
     for ln in sn["lineas"]:
@@ -502,7 +517,7 @@ def dibujar_proyeccion(slide, sn, x, y, w, h):
                 y_barra = sy + 0.16
             else:                                  # una sola barra (bruto): sin texto, el título ya dice "BRUTOS"
                 y_barra = sy + 0.06
-            _barra(slide, xi, y_barra, w_lab, 0.065, real, est, color, nom)
+            _barra(slide, xi, y_barra, w_lab, 0.065, real, est, color, nom, tope)
             fila = [(x_real, COL_REAL, [(soles_mm(real), True, B.P_INK)]),
                     (x_pres, COL_PRES, [(soles(est), False, gris)] if est else [("por definir", False, gris)]),
                     (x_pct, COL_PCT, [(pct(real, est), True, B.P_INK)] if est else [("–", False, gris)])]

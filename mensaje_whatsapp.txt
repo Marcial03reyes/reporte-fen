@@ -62,6 +62,9 @@
 ▪️ *Selva:* Se esperan lluvias y chubascos de ligera a moderada intensidad, principalmente en sectores de la selva alta norte y central.
 ▪️ *Tendencia durante el día:* Durante la mañana se prevén precipitaciones dispersas y localizadas. Hacia la tarde podrían incrementarse en sectores de la sierra y selva, mientras que durante la noche persistirían núcleos aislados de precipitación en el norte del país y zonas de la selva.
 
+*Departamentos bajo aviso de lluvias (aviso del Senamhi, vigente hasta el sábado 05/12):*
+- *Nivel rojo:* Tumbes, Piura y Lambayeque.
+
 📋 *6. AFECTACIONES*
 
 ▪️ *Infraestructura:* Sin afectaciones.
@@ -92,6 +95,8 @@ Saludos,
 #   Una por línea:  sección | Lugar: texto      (sección = lluvias, vías, ríos, huaicos, calor, oleaje o pronóstico)
 #   Va al final de su sección; si no entra todo, es lo primero que se quita.
 [COMPLEMENTO]
+ríos | Lambayeque: Quebradas activadas dañaron el badén Juana Ríos (Chongoyape); tránsito interrumpido en la PE-06A, km 63+600 (Chiclayo–Cumbil), reapertura por confirmar.
+pronóstico | ENFEN: Alerta de El Niño Costero; su magnitud extraordinaria podría continuar hasta febrero de 2027.
 
 [CONFIRMACIONES]
 NUMERO: 020

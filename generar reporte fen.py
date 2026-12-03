@@ -2196,14 +2196,25 @@ def construir(d, salida_pptx, borrador=False):
         d["_probando"] = (k_, it_)
         return construir(d, salida_pptx, borrador)
     if not cabe and d.get("opcionales"):
-        # Primero se quita lo complementario (no viene del mensaje principal), empezando por lo último
-        quitado = d["opcionales"].pop()
-        for k_ in ("lluvias", "vias", "rios", "huaicos", "calor", "oleaje", "p1"):
-            if quitado in (d.get(k_) or []):
-                d[k_].remove(quitado)
-                print(f"  Aviso: no entraba todo; se omitió lo complementario de «{k_}»: {quitado[:70]}…")
-                break
-        return construir(d, salida_pptx, borrador)
+        # Primero se quita lo complementario (no viene del mensaje principal), empezando por lo último,
+        # y solo de la columna que no entra. Queda anotado para volver a probarlo al final.
+        (_, ok_i, _), (_, ok_d, _) = fs_izq(LW, Y1_COMPACTO), fs_der(RW)
+        der_ = {k_ for k_ in ("lluvias", "vias", "rios", "huaicos", "calor", "oleaje", "p1")
+                if d.get(k_) and any(b_[-1] is d[k_] for b_ in bloques)} | {"p1"}
+        def donde(it):
+            return next((k_ for k_ in ("lluvias", "vias", "rios", "huaicos", "calor", "oleaje", "p1")
+                         if it in (d.get(k_) or [])), None)
+        cand = [it for it in d["opcionales"] if donde(it) and
+                ((ok_i and ok_d) or (not ok_d and donde(it) in der_) or (not ok_i and donde(it) not in der_))]
+        if cand:
+            quitado = cand[-1]
+            d["opcionales"].remove(quitado)
+            k_ = donde(quitado)
+            i_ = d[k_].index(quitado)
+            d[k_].remove(quitado)
+            d.setdefault("_quitados", []).append((k_, i_, quitado))
+            print(f"  Aviso: no entraba todo; se omitió lo complementario de «{k_}»: {quitado[:70]}…")
+            return construir(d, salida_pptx, borrador)
     if not cabe:
         # Último recurso: nunca dejar texto tapado. Se quita la línea más antigua (la última) de la sección
         # más larga y se vuelve a armar la diapositiva.

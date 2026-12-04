@@ -100,6 +100,13 @@
 #     Si no llegó, deja esta parte vacía.
 # ============================================================
 
+🏢 IMPACTO FEN – INFRAESTRUCTURA AGENCIAS EDIFICIOS PACIFICO
+📅Fecha: 04/12/2026
+🕕Corte: 10:54horas
+
+Resumen: Lima sin afectaciones, Provincia, Trujillo tenemos corte de energía de Hidrandina en toda la zona de Larco pero estamos trabajando con GE.
+
+Saludos,
 
 # ------------------- DATOS DE PACÍFICO (no borrar) -------------------
 # NUMERO: si lo dejas vacío, se usa el siguiente al último reporte generado.
@@ -126,14 +133,15 @@ Persona 2: Elizabeth
 #   Chiclayo: 1 colaborador con dengue, en vigilancia médica.
 #   Nota: se mantiene la misma situación de colaboradores.   (sale entre paréntesis junto al total)
 [COLABORADORES AFECTADOS]
-Nota: las viviendas inundadas en Piura ya fueron atendidas; se mantienen los casos de dengue.
+Nota: nuevo caso de dengue en Piura; las viviendas inundadas en Piura ya fueron atendidas.
+Piura: 1 colaborador con dengue (caso nuevo hoy).
 Chiclayo: 1 colaborador con dengue; bajo control y sin hospitalización.
 Lima: 2 colaboradores con dengue.
 
 # Sedes: si pegaste el mensaje de agencias, se completa solo. Escribe aquí solo si hay una afectación.
 # Colaboradores: si llenaste [COLABORADORES AFECTADOS], se completa solo.
 [IMPACTO PACIFICO]
-Sedes: Las 9 sedes revisadas están operativas.
+Sedes: Trujillo: corte de energía de Hidrandina en la zona de Larco; la sede opera con grupo electrógeno.
 Colaboradores: Sin afectación reportada.
 
 [PIE DE PAGINA]

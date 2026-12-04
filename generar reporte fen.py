@@ -420,6 +420,11 @@ def _leer_whatsapp(lineas, d):
             if not d["fecha"]:
                 d["fecha"] = mfecha.group(1)
             continue
+        # Fecha escrita o periodo solos en su línea ("📅 *Viernes 04 de diciembre*", "🕘 *Periodo: 09:30 a 12:00 horas*")
+        if re.fullmatch(r"(?:(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo),?\s+)?\d{1,2}\s+de\s+[a-záéíóú]+"
+                        r"(?:\s+(?:de|del)\s+\d{4})?\.?", linea.strip(), re.I) or \
+                re.match(r"periodo\s*:", linea.strip(), re.I):
+            continue
         # Lugar como encabezado: "📍 *LIMA*" y luego viñetas sin "Lugar:"
         if actual not in (None, "agencias", "colab_casos", "ignorar") and not _es_vineta(raw) and \
                 ("📍" in raw or re.fullmatch(r"[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]{2,30}", linea.strip())) and \
@@ -518,6 +523,12 @@ def _leer_whatsapp(lineas, d):
             if re.fullmatch(r"(s/?n|n/?a|sin novedad(es)?|ninguno|ninguna|sin reportes?|-+)\.?", low.strip()) or \
                     re.match(r"sin reportes?\b.{0,60}(al corte|actualizad)", low.strip()):
                 continue                                  # "s/n" = sin novedades: la sección queda en "Sin reportes."
+            # "▪️ *Tumbes:*" solo, y debajo "- Lluvias moderadas en Corrales.": se juntan en "Tumbes: Lluvias…"
+            if isinstance(d.get(actual), list) and d[actual] and d[actual][-1].rstrip().endswith(":") \
+                    and raw.lstrip()[:1] in ("-", "•", "·", "*", "▪", "◦"):
+                previo = d[actual][-1].rstrip()
+                d[actual][-1] = previo + " " + linea
+                continue
             # Sub-viñetas con sangría ("   • Alamor (Lancones, Sullana): 73.6 mm, …") y notas sangradas:
             # se suman al punto anterior, de forma compacta ("Alamor 73.6 mm, La Ardilla 71.2 mm, …")
             if raw[:1] in (" ", "\t") and isinstance(d.get(actual), list) and d[actual]:
@@ -577,6 +588,10 @@ def _fusionar(textos):
     restos = [t[corte + 1:].strip().rstrip(".").strip() for t in textos]
     if any(not r for r in restos):
         return None
+    # "…, por activación de quebrada Paccha." + "…, por activación de quebrada Sol Sol." -> "por activación de las quebradas Paccha y Sol Sol"
+    qb = [re.match(r"por\s+(?:la\s+)?activaci[oó]n\s+de\s+(?:la\s+)?quebrada\s+(.+?)\.?$", r, re.I) for r in restos]
+    if all(qb) and len(qb) > 1:
+        return f"{pref.rstrip(', ')}, por activación de las quebradas {_unir_y([m.group(1).strip() for m in qb])}."
     # "km 99+800, sector San Bernardino, provincia de San Pablo, por deslizamiento…" (x2, misma causa)
     km = [re.match(r"(km\s+[\d+]+),\s*sector\s+([^,]+),\s*provincia\s+de\s+([^,]+?)(?:,\s*([^.]+)\.?\s*(.*))?$",
                    r, re.I) for r in restos]
@@ -829,7 +844,8 @@ def contar_lineas(etiqueta, texto, size_pt, ancho_disp_pt):
 
 
 def separar(linea):
-    m = re.match(r"^([^:]{1,60}):\s*(.*)$", linea)
+    # la etiqueta termina en los primeros dos puntos que no son de una hora ("Hoy (09:30–12:00 h): …")
+    m = re.match(r"^((?:[^:]|(?<=\d):(?=\d\d)){1,60}):\s*(.*)$", linea)
     return (m.group(1).strip(), m.group(2).strip()) if m else ("", linea)
 
 

@@ -18,56 +18,77 @@
 # ============================================================
 
 🇵🇪 *REPORTE FENOMENOLÓGICO NACIONAL*
-📅 *03/12/2026*
-🕗 *Corte: 08:00 horas*
+📅 *04/12/2026*
+🕗 *Corte: 09:30 horas*
 
 🌧️ *1. REPORTE DE LLUVIAS*
 
 🌦️ *LLUVIAS EN DESARROLLO:*
-▪️ *San Martín:* Se presentan lluvias de ligera intensidad en algunos sectores.
-▪️ *Pasco:* Se presentan lluvias de ligera intensidad en algunos sectores.
+
+▪️ *Ucayali:* Se presentan lluvias de fuerte intensidad en la ciudad de Pucallpa y Aguaytía. 
+▪️ *Junín:* Lluvias en Chanchamayo, Satipo y Mazamari.
+▪️ *San Martín:* Lluvias moderadas a fuerte intensidad en Nueva Cajamarca y Tarapoto.
+▪️ *Cusco:* Se presentan lluvias en Machu Picchu.
 
 🌧️ *LLUVIAS DE LA NOCHE Y MADRUGADA:*
-▪️ *Tumbes:* Se registraron lluvias de fuerte intensidad en algunos sectores del departamento.
-▪️ *Piura:* Lluvias de fuerte intensidad en Tambogrande, San Juan de Bigote (Morropón) y Salitral.
-▪️ *Lambayeque:* Lluvias de fuerte intensidad en Motupe y ligera intensidad en Olmos. Asimismo, se reportaron lluvias de extrema intensidad en el sector del badén Juana Ríos, distrito de Chongoyape (Chiclayo), generando dificultades para el tránsito vehicular.
-▪️ *Cajamarca:* Lluvias de ligera intensidad en distintos puntos de la región.
-▪️ *La Libertad:* Lluvias de moderada intensidad en Huaranchal (Otuzco).
-▪️ *Áncash:* Se reportaron lluvias en Carhuaz, sin intensidad especificada.
-▪️ *Huánuco:* Lluvias de moderada intensidad en el sector de Cayhuayna, distrito de Pillco Marca, próximo a la ciudad de Huánuco.
-▪️ *Ucayali:* Se reportaron lluvias de extrema intensidad en Irazola (Padre Abad).
-▪️ *Puno:* Lluvias de moderada intensidad en Cabanillas (San Román).
+
+▪️ *Tumbes:*
+- Lluvias moderadas en Corrales.
+
+▪️ *Piura:*
+- Lluvias de ligera intensidad en Chulucanas. 
+
+▪️ *Huánuco:*
+- Lluvias de fuerte intensidad en algunos sectores.
+
+▪️ *Pasco:*
+- Lluvias en la selva de Pasco. 
+
+▪️ *Madre de Dios:*
+- Se registraron lluvias de fuerte intensidad en algunos sectores.
 
 🚧 *2. VÍAS INTERRUMPIDAS*
 
+📍 *Piura*
+▪️ Tránsito interrumpido en carretera PE-1NR Carretera Chulucanas - Moropón - Pacaipampa, por activación de quebrada Paccha.
+▪️ Tránsito interrumpido en carretera PE-1NR Carretera Chulucanas - Moropón - Pacaipampa, por activación de quebrada Sol Sol.
+
+📍 *Lambayeque*
+▪️ Tránsito interrumpido en carretera PE-06A, Carretera Chiclayo - Huambo - Cochabamba por activación de quebrada Juana Ríos. 
+
 📍 *Cajamarca*
-▪️ Tránsito interrumpido en carretera PE-08, km 99+800, sector San Bernardino, provincia de San Pablo, por deslizamiento ocasionado por intensas lluvias.
-▪️ Tránsito interrumpido en carretera PE-08, km 85+900, sector Chilete, provincia de Contumazá, por deslizamiento ocasionado por intensas lluvias. Se reportan 3 vehículos de carga detenidos.
+▪️ Tránsito interrumpido en carretera PE-08, km 85+900, sector Chilete, provincia de Contumazá, por deslizamiento ocasionado por las lluvias. Se reportan 3 vehículos de carga detenidos.
+
+📍 *Huánuco*
+▪️ Tránsito interrumpido en carretera PE-3N Carretera longitudinal de la sierra norte.
 
 🌊 *3. RÍOS Y QUEBRADAS – MONITOREO HIDROLÓGICO*
 
-▪️ *Piura – río Chira:* La estación Puente Simón Rodríguez registra un caudal de *1,783.96 m³/s* (03/12 – 07:00 h), superando el umbral rojo (1,300 m³/s). Sin embargo, no representa peligro para las ciudades de Piura, Sechura y Sullana, debido a su lejanía (más de 30 km).
+▪️ *Piura – río Chira:* La estación Puente Simón Rodríguez registra un caudal de *674 m³/s* (04/12 – 08:00 h), superando el umbral amarillo (600 m³/s). *NIVEL AMARILLO.*
+
+▪️ *Tumbes – río Tumbes:* La estación El Tigre registra un caudal de *1,321 m³/s* (04/12 – 08:00 h), superando el umbral rojo (1,000 m³/s). *NIVEL ROJO.*
 
 🌊 *4. OLEAJES ANÓMALOS Y PUERTOS*
 
 ▪️ *Aviso Especial de Oleaje N.° 52-26:* Vigente hasta el viernes 04/12.
-▪️ *Litoral centro:* El oleaje disminuiría progresivamente a ligero desde la madrugada del 03/12.
-▪️ *Litoral sur:* Oleaje moderado, disminuyendo a ligero desde la mañana del 03/12.
-▪️ *Puertos (DICAPI, consulta 08:05 h):* De un total de 157 puertos, 144 se encuentran abiertos (nivel I), 10 presentan cierre parcial (2 nivel II y 8 nivel III) y 3 registran cierre total (nivel V).
+▪️ *Litoral centro:* El oleaje disminuiría progresivamente a ligero.
+▪️ *Litoral sur:* Oleaje moderado, con disminución progresiva a ligero.
+▪️ *Puertos (DICAPI):* De un total de 157 puertos, 145 se encuentran abiertos (nivel I), 2 presentan cierre parcial (nivel II), 7 cierre parcial (nivel III) y 3 cierre total (nivel V).
 
-🌦️ *5. PRONÓSTICO DE LLUVIAS PARA HOY*
+🌙 *5. PRONÓSTICO DE LLUVIAS – MAÑANA*
+📅 *Viernes 04 de diciembre*
+🕘 *Periodo: 09:30 a 12:00 horas*
 
-▪️ *Costa:* Se prevén lluvias de moderada a fuerte intensidad en Tumbes y Piura, principalmente en sectores del interior. En la costa centro y sur se esperan lloviznas de ligera a moderada intensidad.
-▪️ *Sierra:* Se esperan precipitaciones de moderada a fuerte intensidad en sectores de la sierra norte, principalmente en forma de lluvia y granizo. En la sierra centro y sur se prevén precipitaciones de ligera a moderada intensidad.
-▪️ *Selva:* Se esperan lluvias y chubascos de ligera a moderada intensidad, principalmente en sectores de la selva alta norte y central.
-▪️ *Tendencia durante el día:* Durante la mañana se prevén precipitaciones dispersas y localizadas. Hacia la tarde podrían incrementarse en sectores de la sierra y selva, mientras que durante la noche persistirían núcleos aislados de precipitación en el norte del país y zonas de la selva.
+▪️ *09:30 – 12:00 h:* Se prevén lluvias de moderada a fuerte intensidad en sectores de Tumbes, Piura, Cajamarca, San Martín, Ucayali, Huánuco, Madre de Dios, Ayacucho, Cusco y Puno. En Tumbes y el interior de Piura podrían presentarse episodios de extrema intensidad.
+
+⚡ *Condiciones asociadas:* Las lluvias de mayor intensidad podrían estar acompañadas de descargas eléctricas y ráfagas de viento. En zonas altoandinas no se descartan granizadas y nevadas.
 
 *Departamentos bajo aviso de lluvias (aviso del Senamhi, vigente hasta el sábado 05/12):*
-- *Nivel rojo:* Tumbes, Piura y Lambayeque.
+- *Nivel rojo:* Tumbes y Piura.
 
-📋 *6. AFECTACIONES*
+📋 *7. AFECTACIONES*
 
-▪️ *Infraestructura:* Sin afectaciones.
+▪️ *Infraestructura:* Filtraciones en la ag. Pucallpa BCP.
 ▪️ *Colaboradores:* Sin afectaciones.
 
 📢 *Se mantiene el monitoreo.*
@@ -79,13 +100,6 @@
 #     Si no llegó, deja esta parte vacía.
 # ============================================================
 
-🏢 IMPACTO FEN – INFRAESTRUCTURA AGENCIAS EDIFICIOS PACIFICO
-📅Fecha: 03/12/2026
-🕕Corte: 09:13horas
-
-Resumen: Lima sin afectaciones, Provincia, Trujillo tenemos corte de energía de Hidrandina en toda la zona de Larco pero estamos trabajando con GE.
-
-Saludos,
 
 # ------------------- DATOS DE PACÍFICO (no borrar) -------------------
 # NUMERO: si lo dejas vacío, se usa el siguiente al último reporte generado.
@@ -95,11 +109,14 @@ Saludos,
 #   Una por línea:  sección | Lugar: texto      (sección = lluvias, vías, ríos, huaicos, calor, oleaje o pronóstico)
 #   Va al final de su sección; si no entra todo, es lo primero que se quita.
 [COMPLEMENTO]
-ríos | Lambayeque: Quebradas activadas dañaron el badén Juana Ríos (Chongoyape); tránsito interrumpido en la PE-06A, km 63+600 (Chiclayo–Cumbil), reapertura por confirmar.
-pronóstico | ENFEN: Alerta de El Niño Costero; su magnitud extraordinaria podría continuar hasta febrero de 2027.
+ríos | Huánuco: En San Rafael, tránsito interrumpido en ambos sentidos por caída de lodo y piedras.
+ríos | Arequipa: Paso restringido en la Panamericana Sur (Ocoña) por caída de rocas.
+ríos | Piura: Las lluvias de ayer interrumpieron el acceso vehicular a Vichayito.
+ríos | Áncash: Peligro inminente en Llullucachi (Ticapampa); 20 personas expuestas.
+ríos | Pasco: Inundación de ayer en Constitución afectó un colegio y una vía vecinal.
 
 [CONFIRMACIONES]
-NUMERO: 020
+NUMERO: 021
 Persona 1: Paola
 Persona 2: Elizabeth
 
@@ -109,15 +126,14 @@ Persona 2: Elizabeth
 #   Chiclayo: 1 colaborador con dengue, en vigilancia médica.
 #   Nota: se mantiene la misma situación de colaboradores.   (sale entre paréntesis junto al total)
 [COLABORADORES AFECTADOS]
-Nota: nuevo caso de dengue en Lima; el resto se mantiene.
-Piura: 17 viviendas de colaboradores inundadas.
+Nota: las viviendas inundadas en Piura ya fueron atendidas; se mantienen los casos de dengue.
 Chiclayo: 1 colaborador con dengue; bajo control y sin hospitalización.
-Lima: 2 colaboradores con dengue (1 caso nuevo hoy).
+Lima: 2 colaboradores con dengue.
 
 # Sedes: si pegaste el mensaje de agencias, se completa solo. Escribe aquí solo si hay una afectación.
 # Colaboradores: si llenaste [COLABORADORES AFECTADOS], se completa solo.
 [IMPACTO PACIFICO]
-Sedes: Trujillo: corte de energía de Hidrandina en la zona de Larco; la sede opera con grupo electrógeno.
+Sedes: Las 9 sedes revisadas están operativas.
 Colaboradores: Sin afectación reportada.
 
 [PIE DE PAGINA]

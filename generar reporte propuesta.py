@@ -242,6 +242,10 @@ CLAVE_PRONOSTICO = [(re.compile(r"alerta|aviso|rojo|naranja", re.I), 3), (re.com
                     (re.compile(r"granizo|nevada|helada", re.I), 1)]
 
 
+# Pronóstico por horas: "09:30 – 12:00 h: Se prevén…" (a veces llega como "09: 30 – 12:00 h: …")
+PRON_HORAS = r"(\d{1,2}):\s*(\d{2})\s*[–—-]\s*(\d{1,2}):\s*(\d{2})\s*h?\s*:\s*(.+)$"
+
+
 def resumir_pronostico(item, maximo=115):
     """'Costa: Hoy culmina el aviso… El Senamhi emitió una nueva alerta roja para Piura y Tumbes, con acumulados de hasta
     80 mm/día…' -> 'Costa: El Senamhi emitió una nueva alerta roja para Piura y Tumbes, con acumulados de hasta 80 mm/día…'
@@ -547,7 +551,7 @@ def main():
                             key=lambda t: "dptos." not in t)     # el aviso que cubre más departamentos va primero
         oleaje_completo = list(d.get("oleaje") or [])   # los números de puertos se leen antes de acortar
         for k in ("lluvias", "vias", "rios", "huaicos", "oleaje", "p1"):
-            d[k] = [compactar(it) for it in d.get(k) or []]
+            d[k] = [it if k == "p1" and re.match(PRON_HORAS, it) else compactar(it) for it in d.get(k) or []]
         # Calor y oleaje van en la misma lista del pronóstico (un solo título = más espacio para todo):
         #   "Calor (costa y sierra): …", "Oleaje (Lima (Costa Verde)): …"
         base.repartir_adicionales(d)               # las alertas del txt (Costa Verde) entran antes de unir
@@ -564,6 +568,13 @@ def main():
             unidos.append(f"Oleaje en {lugar}: {txt.strip()}")
         # con dos barras por línea la tarjeta de siniestros crece: el pronóstico se acorta a lo esencial
         p1_ = [resumir_pronostico(it) if re.match(r"(Costa|Sierra|Selva)\b", it) else it for it in d["p1"]]
+        # Pronóstico por horas ("09:30 – 12:00 h: Se prevén…"): etiqueta "Hoy (09:30–12:00 h)" y sin cortar la lista
+        enteros = set()
+        for i_, it in enumerate(p1_):
+            mh = re.match(PRON_HORAS, it)
+            if mh:
+                p1_[i_] = f"Hoy ({mh.group(1)}:{mh.group(2)}–{mh.group(3)}:{mh.group(4)} h): {mh.group(5)}"
+                enteros.add(p1_[i_])
         if wsp:                                  # la nota general del WhatsApp no entra; el oleaje, en una sola línea
             p1_ = [it for it in p1_ if not it.startswith("Nota:")]
             aviso = next((u for u in unidos if re.search(r"aviso especial de oleaje", u, re.I)), None)
@@ -574,7 +585,8 @@ def main():
                 if puertos:
                     mp = re.search(r"(\d+)\s+puertos cerrados", puertos)
                     tot = re.search(r"(\d+)\s+(?:\w+\s+){0,2}cierre total", puertos)
-                    par = re.search(r"(\d+)\s+(?:\w+\s+){0,2}cierre parcial", puertos)
+                    n_par = sum(int(x) for x in re.findall(r"(\d+)\s+(?:\w+\s+){0,2}cierre parcial", puertos))
+                    par = re.match(r"(\d+)", str(n_par)) if n_par else None     # suma: "2 … parcial (nivel II), 7 cierre parcial"
                     if mp:
                         linea += f"; {mp.group(1)} puertos cerrados"
                     elif tot or par:
@@ -582,7 +594,7 @@ def main():
                             f"{tot.group(1)} puertos con cierre total" if tot else "",
                             f"{par.group(1)} con cierre parcial" if par else "") if x)
                 unidos = [u for u in unidos if not u.startswith("Oleaje")] + [linea + "."]
-        d["p1"] = [compactar(it, 115) for it in p1_ + unidos]
+        d["p1"] = [it if it in enteros else compactar(it, 115) for it in p1_ + unidos]
         d["p1_titulo"] = "-"                     # sin el subtítulo "HOY": la tarjeta ya dice "Pronósticos y avisos"
         d["calor"], d["oleaje"] = [], []
         d["avisos_derecha"] = True      # Estatus = hechos reportados; derecha = pronóstico + avisos (calor, oleaje)
